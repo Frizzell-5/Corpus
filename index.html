@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Corpus Atlas</title>
+<meta name="description" content="A free interactive atlas that zooms from the whole human body to organs, nephrons, single cells and every membrane transporter, with live physiology, drugs and diseases.">
+<meta name="theme-color" content="#11121b">
+<meta property="og:title" content="Corpus Atlas">
+<meta property="og:description" content="Zoom from the whole body to a single ion channel. Live physiology, 176 transporters, 90+ drug and disease switches.">
+<meta property="og:image" content="assets/shots/pct.jpg">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Project page. Same H&E identity as the atlas: hematoxylin violet for structure, eosin pink for emphasis.
+   Layout: a single reading column (max 1160px) with full-bleed bands for the zoom strip and download. */
+:root{
+  --bg:#f3f3f8; --panel:#ffffff; --panel-2:#eaeaf3; --line:#d9d9e6; --fg:#151826; --muted:#585d77;
+  --hema:#4b3b9c; --hema-soft:#e7e3f8; --eosin:#c23d6c; --eosin-soft:#fbe4ec; --ok:#1f8a5b;
+  --shot:#11121b;
+  --font-d:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --font-b:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-m:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#11121b; --panel:#181a27; --panel-2:#1f2233; --line:#2c2f44; --fg:#e8e7f2; --muted:#a0a2bd;
+  --hema:#a99cf0; --hema-soft:#26224a; --eosin:#f07ba3; --eosin-soft:#3a1d2a; --ok:#4cc38a; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#11121b; --panel:#181a27; --panel-2:#1f2233; --line:#2c2f44; --fg:#e8e7f2; --muted:#a0a2bd;
+  --hema:#a99cf0; --hema-soft:#26224a; --eosin:#f07ba3; --eosin-soft:#3a1d2a; --ok:#4cc38a; color-scheme:dark }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-b);font-size:17px;line-height:1.6}
+img{max-width:100%;display:block}
+a{color:var(--hema)}
+:focus-visible{outline:2px solid var(--hema);outline-offset:3px}
+h1,h2,h3{font-family:var(--font-d);line-height:1.1;text-wrap:balance;margin:0}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.eyebrow{font-family:var(--font-m);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--eosin)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:10px;font-weight:700;text-decoration:none;border:1.5px solid var(--hema);font-size:16px;cursor:pointer;font-family:var(--font-b)}
+.btn.pri{background:var(--hema);color:var(--panel)}
+.btn.sec{background:transparent;color:var(--hema)}
+.btn:hover{filter:brightness(1.08)}
+.btn small{font-weight:400;opacity:.8;font-size:13px}
+
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav.top .wrap{display:flex;align-items:center;gap:24px;padding-block:14px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--font-d);font-weight:800;font-size:21px;text-decoration:none;color:var(--fg)}
+.logo img{width:30px;height:30px}
+.logo i{font-style:normal;color:var(--eosin)}
+nav.top .links{display:flex;gap:22px;margin-left:auto;font-size:15px}
+nav.top .links a{color:var(--muted);text-decoration:none}
+nav.top .links a:hover{color:var(--fg)}
+nav.top .btn{padding:9px 15px;font-size:15px}
+
+.hero{padding-block:72px 40px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:56px;align-items:center}
+.hero h1{font-size:clamp(40px,5.4vw,66px);letter-spacing:-.025em;font-weight:800;margin-top:14px}
+.hero h1 em{font-style:normal;color:var(--eosin)}
+.hero p.lead{font-size:19px;color:var(--muted);margin:22px 0 0;max-width:34em}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.hero .note{margin-top:14px;font-size:14px;color:var(--muted)}
+.frame{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--shot);box-shadow:0 30px 80px -30px #1b123f55}
+.frame .bar{display:flex;gap:6px;padding:9px 12px;background:#1b1d2b}
+.frame .bar i{width:10px;height:10px;border-radius:50%;background:#3a3d55}
+.frame img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:left top}
+
+.stats{border-block:1px solid var(--line);background:var(--panel)}
+.stats .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-block:26px;gap:16px}
+.stats b{display:block;font-family:var(--font-d);font-size:34px;font-weight:800;color:var(--hema);font-variant-numeric:tabular-nums;line-height:1}
+.stats span{font-size:14px;color:var(--muted)}
+
+section{padding-block:88px}
+.sh{max-width:40em;margin-bottom:40px}
+.sh h2{font-size:clamp(30px,3.6vw,44px);letter-spacing:-.02em;margin-top:10px}
+.sh p{color:var(--muted);margin:14px 0 0}
+
+.zoom{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;counter-reset:z}
+.zoom figure{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.zoom .img{border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--shot);aspect-ratio:4/3}
+.zoom .img img{width:100%;height:100%;object-fit:cover}
+.zoom figcaption{font-size:14.5px;color:var(--muted)}
+.zoom figcaption b{display:block;color:var(--fg);font-family:var(--font-d);font-size:17px}
+.zoom figcaption .lv{font-family:var(--font-m);font-size:11px;color:var(--eosin);letter-spacing:.08em}
+
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.feat div{background:var(--panel);padding:28px}
+.feat h3{font-size:20px}
+.feat p{margin:10px 0 0;color:var(--muted);font-size:15.5px}
+.feat .ico{width:38px;height:38px;border-radius:9px;background:var(--hema-soft);display:grid;place-items:center;margin-bottom:16px}
+.feat .ico svg{width:20px;height:20px;stroke:var(--hema);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.sim{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;align-items:center;padding-block:28px}
+.sim:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.sim:nth-child(even) .frame{order:2}
+.sim h3{font-size:28px;letter-spacing:-.01em}
+.sim p{color:var(--muted)}
+.sim ul{padding-left:18px;margin:0;color:var(--muted);font-size:15.5px}
+.sim li{margin-top:4px}
+.sim .go{margin-top:16px;font-weight:700;text-decoration:none}
+
+.cov{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.cov div{border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--panel)}
+.cov h3{font-size:17px}
+.cov p{margin:8px 0 0;font-size:14.5px;color:var(--muted)}
+
+.dl{background:var(--hema-soft)}
+.dlg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.dlg div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:12px}
+.dlg h3{font-size:22px}
+.dlg p{margin:0;color:var(--muted);font-size:15.5px;flex:1}
+.dlg .meta{font-family:var(--font-m);font-size:12.5px;color:var(--muted)}
+.dlg .btn{align-self:flex-start}
+
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px}
+.faq h3{font-size:19px}
+.faq p{margin:8px 0 0;color:var(--muted);font-size:15.5px}
+
+footer{border-top:1px solid var(--line);padding-block:36px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+footer .sp{margin-left:auto}
+
+@media (max-width: 960px){
+  .hero .wrap,.sim,.sim:nth-child(even){grid-template-columns:minmax(0,1fr)}
+  .sim:nth-child(even) .frame{order:0}
+  .zoom{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .feat,.dlg{grid-template-columns:minmax(0,1fr)}
+  .stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .faq{grid-template-columns:minmax(0,1fr)}
+  nav.top .links{display:none}
+  nav.top .btn{margin-left:auto}
+  section{padding-block:64px}
+  .hero{padding-block:44px 28px}
+}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Main"><div class="wrap">
+  <a class="logo" href="#top"><img src="icons/icon.svg" alt="">Corpus<i>.</i></a>
+  <div class="links"><a href="#levels">Levels</a><a href="#features">Features</a><a href="#simulators">Simulators</a><a href="#coverage">Coverage</a><a href="#download">Download</a></div>
+  <a class="btn pri" href="app.html">Open the atlas</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <div class="eyebrow">Anatomy → Physiology → Molecule</div>
+    <h1>Zoom from the whole body to a <em>single ion channel</em>.</h1>
+    <p class="lead">Most 3D anatomy apps stop at the organ. Corpus keeps going: into the nephron, onto the membrane of one cell, down to each transporter, with its gene, what it carries, the hormones that tune it, the drugs that block it and the diseases that break it.</p>
+    <div class="cta"><a class="btn pri" href="app.html">Open the atlas</a><a class="btn sec" href="#download">Download <small>offline, free</small></a></div>
+    <p class="note">Runs in your browser. No account, no tracking, works offline once installed.</p>
+  </div>
+  <div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="assets/shots/pct.jpg" alt="Proximal tubule cell in Corpus showing apical and basolateral transporters with animated ions"></div>
+</div></header>
+
+<div class="stats"><div class="wrap">
+  <div><b>5</b><span>levels of zoom, body to molecule</span></div>
+  <div><b>21</b><span>cell types modelled</span></div>
+  <div><b>176</b><span>transporters, channels and receptors</span></div>
+  <div><b>90+</b><span>drug, hormone and disease switches</span></div>
+  <div><b>6</b><span>live physiology simulators</span></div>
+</div></div>
+
+<section id="levels"><div class="wrap">
+  <div class="sh"><div class="eyebrow">Levels</div><h2>One continuous zoom, five levels deep</h2><p>Every level is clickable and every structure explains itself. Breadcrumbs keep you oriented, and search jumps straight to any gene, drug or disease.</p></div>
+  <div class="zoom">
+    <figure><div class="img"><img src="assets/shots/body.jpg" alt="3D human body with organ systems" loading="lazy"></div><figcaption><span class="lv">LEVEL 1</span><b>Body</b>Ten organ systems in 3D. Peel back the skin, isolate an organ, quiz yourself.</figcaption></figure>
+    <figure><div class="img"><img src="assets/shots/kidney.jpg" alt="Coronal section of the kidney" loading="lazy"></div><figcaption><span class="lv">LEVEL 2</span><b>Organ</b>A kidney section with cortex, pyramids, calyces and the full arterial tree.</figcaption></figure>
+    <figure><div class="img"><img src="assets/shots/nephron.jpg" alt="Nephron with osmolality gradient" loading="lazy"></div><figcaption><span class="lv">LEVEL 3</span><b>Functional unit</b>Each nephron segment in its true zone, with filtrate flowing and concentrating.</figcaption></figure>
+    <figure><div class="img"><img src="assets/shots/pct.jpg" alt="Proximal tubule epithelial cell" loading="lazy"></div><figcaption><span class="lv">LEVEL 4</span><b>Cell</b>Apical and basolateral membranes, tight junctions, organelles, moving ions.</figcaption></figure>
+    <figure><div class="img"><img src="assets/shots/transporter.jpg" alt="NKCC2 selected with furosemide applied" loading="lazy"></div><figcaption><span class="lv">LEVEL 5</span><b>Transporter</b>Gene, stoichiometry, regulation, drugs and inherited diseases, live.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="features" style="padding-top:0"><div class="wrap">
+  <div class="sh"><div class="eyebrow">Features</div><h2>Built to make physiology click</h2></div>
+  <div class="feat">
+    <div><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><h3>Physiology that runs</h3><p>The heart beats, filtrate concentrates, oxygen loads and nerves fire. Move a slider and the whole system responds, from urine output to cardiac output.</p></div>
+    <div><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="5" height="10" rx="2"/><rect x="15" y="5" width="5" height="14" rx="2"/><path d="M2 12h20"/></svg></span><h3>Every transporter in place</h3><p>Each pump, channel, carrier and receptor sits on the membrane where it is actually expressed, moving the right ions in the right ratio.</p></div>
+    <div><span class="ico"><svg viewBox="0 0 24 24"><path d="M10 3h4v5l5 9a2 2 0 0 1-2 3H7a2 2 0 0 1-2-3l5-9z"/></svg></span><h3>Drugs, hormones and diseases</h3><p>Turn on furosemide, ADH, Bartter syndrome or cystic fibrosis and watch which transporters stop, speed up or appear, with the clinical consequences explained.</p></div>
+    <div><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span><h3>Narrated guided tours</h3><p>Every level has a step-by-step tour that highlights each structure while it explains it. Turn on narration and it reads itself aloud.</p></div>
+    <div><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg></span><h3>Quiz modes</h3><p>Find the spleen on the 3D body, or locate NKCC2 on a cell with every label hidden. Score yourself as you go.</p></div>
+    <div><span class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><h3>Search by anything</h3><p>Type a gene (SLC12A3), a drug (amiloride) or a disease (Liddle) and land on the exact transporter, with the condition already applied.</p></div>
+  </div>
+</div></section>
+
+<section id="simulators" style="padding-top:0"><div class="wrap">
+  <div class="sh"><div class="eyebrow">Simulators</div><h2>Six labs you can break and fix</h2><p>Each one is a quantitative teaching model with clinical presets.</p></div>
+  <div>
+    <div class="sim"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="assets/shots/heart.jpg" alt="Heart with Wiggers diagram" loading="lazy"></div>
+      <div><h3>Cardiac cycle</h3><p>Valves, chamber volumes and the conduction wave, synchronised with a Wiggers diagram and pressure–volume loop.</p><ul><li>Heart rate, preload, contractility and afterload sliders</li><li>Aortic stenosis and mitral regurgitation, with murmurs</li><li>Zoom to the ventricular myocyte and SA-node ion channels</li></ul><a class="go" href="app.html#heart">Open the cardiac cycle →</a></div></div>
+    <div class="sim"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="assets/shots/nephron.jpg" alt="Nephron urine concentration model" loading="lazy"></div>
+      <div><h3>Urine concentration</h3><p>A countercurrent model of a juxtamedullary nephron. Tubular fluid changes colour with osmolality and thins out as it is reabsorbed.</p><ul><li>ADH from water diuresis (50 mOsm/kg) to antidiuresis (1200)</li><li>Loop diuretics wash out the medullary gradient</li><li>Live urine osmolality, flow and daily volume</li></ul><a class="go" href="app.html#nephron">Open the nephron →</a></div></div>
+    <div class="sim"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="assets/shots/glomerulus.jpg" alt="Glomerular filtration barrier with Starling forces" loading="lazy"></div>
+      <div><h3>Glomerular filtration</h3><p>Endothelium, basement membrane and podocytes with live Starling forces.</p><ul><li>Afferent and efferent arteriolar tone, pressures and Kf</li><li>Presets for angiotensin II, NSAIDs, ACE inhibitors, SGLT2 inhibitors</li><li>GFR, renal plasma flow and filtration fraction</li></ul><a class="go" href="app.html#glomerulus">Open the glomerulus →</a></div></div>
+    <div class="sim"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="assets/shots/lung.jpg" alt="Alveolus with oxygen dissociation curve" loading="lazy"></div>
+      <div><h3>Gas exchange</h3><p>An alveolus with oxygen and CO₂ crossing the barrier, the oxyhaemoglobin curve and capillary equilibration.</p><ul><li>Altitude, FiO₂, ventilation, pH, temperature, 2,3-BPG</li><li>Everest, fibrosis in exercise, CO poisoning, fetal haemoglobin</li><li>Arterial saturation, O₂ content and delivery</li></ul><a class="go" href="app.html#lung">Open the alveolus →</a></div></div>
+    <div class="sim"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="assets/shots/neuron.jpg" alt="Hodgkin–Huxley action potential simulator" loading="lazy"></div>
+      <div><h3>Action potential</h3><p>The Hodgkin–Huxley equations integrated live in your browser, with channel gates you can watch open and close.</p><ul><li>Single pulses, paired pulses (refractory period), trains</li><li>Tetrodotoxin, lidocaine, TEA, hypocalcaemia</li><li>Extracellular K⁺ and temperature</li></ul><a class="go" href="app.html#neuron">Open the neuron →</a></div></div>
+    <div class="sim"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="assets/shots/myocyte.jpg" alt="Cardiomyocyte with action-potential-driven channels" loading="lazy"></div>
+      <div><h3>Excitable cells</h3><p>In the myocyte and pacemaker cell, an action-potential trace drives every channel in real time.</p><ul><li>Class I, III and IV antiarrhythmics, digoxin</li><li>Long QT, CPVT, hyperkalaemia</li><li>Vagal and sympathetic control of heart rate</li></ul><a class="go" href="app.html#cell-myocyte">Open the myocyte →</a></div></div>
+  </div>
+</div></section>
+
+<section id="coverage" style="padding-top:0"><div class="wrap">
+  <div class="sh"><div class="eyebrow">Coverage</div><h2>What is inside</h2></div>
+  <div class="cov">
+    <div><h3>Kidney · 11 cells</h3><p>Proximal tubule S1–S2 and S3, thin descending and ascending limbs, thick ascending limb, macula densa, DCT, principal cell, α- and β-intercalated cells, inner medullary collecting duct. Plus the organ, nephron and glomerular barrier.</p></div>
+    <div><h3>Heart · 2 cells</h3><p>Ventricular cardiomyocyte and sinoatrial pacemaker cell, plus the cardiac cycle with conduction system and valves.</p></div>
+    <div><h3>Lung · 1 cell</h3><p>Ciliated airway epithelial cell (CFTR, ENaC), plus the alveolus with type I and II pneumocytes and macrophages.</p></div>
+    <div><h3>Gut and liver · 4 cells</h3><p>Gastric parietal cell, villus enterocyte, crypt secretory cell and hepatocyte (bile secretion).</p></div>
+    <div><h3>Endocrine and pancreas · 3 cells</h3><p>Pancreatic β cell (insulin secretion), pancreatic duct cell (HCO₃⁻) and thyroid follicular cell.</p></div>
+    <div><h3>Nervous system</h3><p>Axon membrane with Nav and Kv channels in a live Hodgkin–Huxley model, and peripheral nerves, cord and brain in 3D.</p></div>
+  </div>
+</div></section>
+
+<section class="dl" id="download"><div class="wrap">
+  <div class="sh"><div class="eyebrow">Download</div><h2>Use it anywhere, even offline</h2><p>Corpus is a set of static files with no server and no account. Pick whichever way suits you.</p></div>
+  <div class="dlg">
+    <div><h3>Use it online</h3><p>Open the atlas in any modern browser on a computer, tablet or phone.</p><a class="btn pri" href="app.html">Open the atlas</a></div>
+    <div><h3>Install as an app</h3><p id="instTxt">In Chrome or Edge, use the Install button or the install icon in the address bar. On iPhone or iPad, tap Share → Add to Home Screen. It then opens in its own window and works offline.</p><button class="btn sec" id="instBtn" type="button" hidden>Install Corpus</button></div>
+    <div><h3>Download the ZIP</h3><p>A self-contained offline copy. Unzip it and double-click <b>Corpus.html</b>. No installation and no internet needed.</p><span class="meta" id="zipMeta">Version __VERSION__ · Windows, macOS, Linux</span><a class="btn sec" href="download/Corpus.zip" download>Download Corpus.zip</a></div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <div class="sh"><div class="eyebrow">Questions</div><h2>Good to know</h2></div>
+  <div class="faq">
+    <div><h3>How accurate is it?</h3><p>Transporter locations, stoichiometries, genes, regulation and pharmacology follow standard physiology and pharmacology teaching. The quantitative models (urine concentration, Starling forces, the Wiggers diagram, gas exchange) are simplified teaching models that reproduce textbook values, not patient simulators.</p></div>
+    <div><h3>Is the 3D body anatomically exact?</h3><p>No. It is a schematic model built from simple shapes so it stays small and fast. Positions and relationships are right; shapes and proportions are approximate. The detailed accuracy lives in the organ, tissue and cell levels.</p></div>
+    <div><h3>Who is it for?</h3><p>Medical, nursing, pharmacy and physiology students, teachers who want something to project, and anyone curious about how the body works at the level of molecules.</p></div>
+    <div><h3>Can I use it for clinical decisions?</h3><p>No. Corpus is for learning. It does not give medical advice and should not guide diagnosis or treatment.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <a class="logo" href="#top" style="font-size:17px"><img src="icons/icon.svg" alt="" style="width:24px;height:24px">Corpus<i>.</i></a>
+  <span>Version __VERSION__</span>
+  <span>3D rendering by Three.js (MIT)</span>
+  <span class="sp">© 2026 Shadan Alrawi · For education only, not medical advice</span>
+</div></footer>
+
+<script>
+// PWA install button where the browser supports it; offline caching via the service worker.
+let deferred = null;
+const ib = document.getElementById('instBtn');
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; ib.hidden = false; });
+ib.addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (_) {} deferred = null; ib.hidden = true; });
+window.addEventListener('appinstalled', () => { ib.hidden = true; document.getElementById('instTxt').textContent = 'Installed. Open Corpus from your apps or home screen.'; });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

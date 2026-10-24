@@ -1,0 +1,425 @@
+// Renal tubule epithelia, segment by segment. Every transporter is placed on the membrane where it is
+// expressed in humans/rodents (apical = luminal, basolateral = blood side). Stoichiometries are per cycle.
+
+const NKA = (x={}) => T('nka','Na⁺/K⁺-ATPase','bl','pump',[['Na','out',3],['K','in',2]],Object.assign({
+  name:'Na⁺/K⁺-ATPase (sodium pump)', gene:'ATP1A1 · ATP1B1 · FXYD2 (γ subunit)',
+  info:'Hydrolyses one ATP to move 3 Na⁺ out and 2 K⁺ in. It keeps intracellular Na⁺ near 10–15 mM and makes the cell interior about −70 mV. Every secondary-active transporter in the cell runs downhill on the Na⁺ gradient this pump creates, so it is the energy source for almost all tubular reabsorption.',
+  reg:'Upregulated by aldosterone (via SGK1) in the distal nephron; inhibited by dopamine in the proximal tubule.',
+  drugs:'Ouabain, digoxin (cardiac glycosides) inhibit it.', dis:'FXYD2 mutation → isolated autosomal dominant renal Mg²⁺ wasting.', grp:'na'
+}, x));
+
+defCell({
+  id:'pct', organ:'kidney', parent:'nephron', name:'Proximal convoluted tubule (S1–S2)', short:'PCT cell',
+  kicker:'Level 4 · Cell · Nephron segment 1',
+  overview:'The workhorse of the nephron. Tall cuboidal cells with a dense brush border (≈ 40-fold surface amplification) and basal infoldings packed with mitochondria. Reabsorption is isosmotic: water follows solute through AQP1 and leaky claudin-2 tight junctions, so tubular fluid stays at ≈ 300 mOsm/kg.',
+  chips:[['Na⁺ reabsorbed','≈ 65%'],['Water','≈ 65%'],['Glucose','≈ 98% (S1–S2)'],['HCO₃⁻','≈ 80%'],['Phosphate','≈ 80%'],['Lumen potential','−2 → +2 mV'],['Fluid','isosmotic 300']],
+  top:{label:'Tubular lumen · glomerular filtrate', conc:'Na⁺ 140 · glucose 5 · HCO₃⁻ 24 mM'},
+  bottom:{label:'Interstitium → peritubular capillary', conc:'oncotic pressure high (filtered plasma left proteins behind)'},
+  features:{brush:true, mito:14, infold:true, cilium:true, lysosomes:true},
+  reactions:[
+    {text:'CA II: CO₂ + H₂O → H⁺ + HCO₃⁻', grp:'ab'},
+    {text:'Glutamine → 2 NH₄⁺ + 2 HCO₃⁻ (ammoniagenesis)', grp:'ab'},
+    {text:'Lysosome degrades endocytosed protein → amino acids', grp:'na'},
+    {text:'1α-hydroxylase (CYP27B1): 25-OH-D → calcitriol', grp:'min'}
+  ],
+  filters:[['all','Everything'],['na','Na⁺ & nutrients'],['ab','Acid–base'],['sec','Drug & toxin secretion'],['min','Phosphate, urate, oxalate']],
+  transporters:[
+    T('sglt2','SGLT2','ap','carrier',[['Na','in',1],['Glc','in',1]],{name:'Sodium–glucose cotransporter 2',gene:'SLC5A2',grp:'na',
+      info:'Low-affinity, high-capacity Na⁺:glucose 1:1 symporter in S1/S2. Reabsorbs ≈ 90% of filtered glucose (≈ 180 g/day). Saturates at the transport maximum (TmG ≈ 375 mg/min), so glucose appears in urine when plasma glucose exceeds ≈ 180–200 mg/dL.',
+      reg:'Upregulated in diabetes (raising the glucose threshold and worsening hyperglycaemia).',drugs:'Empagliflozin, dapagliflozin, canagliflozin, ertugliflozin (gliflozins).',dis:'SLC5A2 loss-of-function → familial renal glucosuria (benign).'}),
+    T('nhe3','NHE3','ap','carrier',[['Na','in',1],['H','out',1]],{name:'Na⁺/H⁺ exchanger 3',gene:'SLC9A3',grp:'ab',
+      info:'Electroneutral exchange of luminal Na⁺ for cytosolic H⁺. The single largest route of proximal Na⁺ uptake. Secreted H⁺ titrates filtered HCO₃⁻ (via CA IV), which is how ≈ 80% of filtered bicarbonate is reclaimed. NH₄⁺ can occupy the H⁺ site, so NHE3 also secretes ammonium.',
+      reg:'Stimulated by angiotensin II, sympathetic (α) input, acidosis, glucocorticoids. Inhibited by PTH and dopamine (cAMP/PKA phosphorylation and internalisation).',drugs:'Tenapanor targets NHE3 in the gut, not the kidney.',dis:'Glomerulotubular balance depends on it.'}),
+    T('ca4','CA IV','ap','enzyme',[['CO2','in',1]],{name:'Carbonic anhydrase IV (luminal, GPI-anchored)',gene:'CA4',grp:'ab',
+      info:'Tethered to the outside of the brush border. Converts luminal H⁺ + HCO₃⁻ → H₂CO₃ → CO₂ + H₂O. CO₂ diffuses into the cell, where cytosolic CA II regenerates H⁺ (for NHE3) and HCO₃⁻ (exported by NBCe1). Net effect: filtered HCO₃⁻ is reabsorbed without HCO₃⁻ itself crossing the apical membrane.',
+      drugs:'Acetazolamide inhibits CA IV and CA II → bicarbonaturia, alkaline urine, hyperchloraemic metabolic acidosis.'}),
+    T('napi','NaPi-IIa/c','ap','carrier',[['Na','in',3],['Pi','in',1]],{name:'Na⁺-phosphate cotransporters NaPi-IIa (3 Na⁺:1 HPO₄²⁻, electrogenic) and NaPi-IIc (2:1)',gene:'SLC34A1 · SLC34A3',grp:'min',
+      info:'Rate-limiting step of phosphate reabsorption (≈ 80% of filtered Pi is reclaimed here). Abundance in the brush border sets the renal phosphate threshold (TmP/GFR).',
+      reg:'PTH and FGF23 (with Klotho) trigger endocytosis and lysosomal degradation → phosphaturia. Dietary Pi restriction and calcitriol increase expression.',dis:'SLC34A3 → hereditary hypophosphataemic rickets with hypercalciuria (HHRH). SLC34A1 → idiopathic infantile hypercalcaemia, nephrocalcinosis. FGF23 excess (XLH, tumour-induced osteomalacia) → phosphate wasting.'}),
+    T('b0at1','B⁰AT1','ap','carrier',[['Na','in',1],['AA','in',1]],{name:'Broad neutral amino-acid transporter (with collectrin/ACE2 as chaperone)',gene:'SLC6A19',grp:'na',
+      info:'Na⁺-coupled uptake of neutral amino acids (leucine, tryptophan, glutamine…). Surface expression requires the partner protein collectrin (TMEM27) in kidney and ACE2 in intestine.',dis:'Hartnup disorder: neutral aminoaciduria; tryptophan loss can cause pellagra-like rash and ataxia.'}),
+    T('rbat','rBAT/b⁰⁺AT','ap','carrier',[['Cys','in',1],['AA','out',1]],{name:'Cystine / dibasic amino-acid exchanger',gene:'SLC3A1 · SLC7A9',grp:'na',
+      info:'Heterodimer that takes up cystine and the dibasic amino acids (ornithine, lysine, arginine: "COLA") in exchange for intracellular neutral amino acids.',dis:'Cystinuria (SLC3A1 type A, SLC7A9 type B): cystine is poorly soluble in acid urine → hexagonal crystals and recurrent stones. Treated with high fluid intake, urine alkalinisation, tiopronin.'}),
+    T('megalin','Megalin','ap','vesicle',[['Prot','in',1]],{name:'Megalin–cubilin–amnionless endocytic receptor complex',gene:'LRP2 · CUBN · AMN',grp:'na',rate:0.45,
+      info:'Receptor-mediated endocytosis of filtered low-molecular-weight proteins (β2- and α1-microglobulin, retinol-binding protein, vitamin D–binding protein, light chains) and some albumin. Vesicles fuse with lysosomes; the amino acids return to blood.',
+      drugs:'Aminoglycosides and polymyxins enter PT cells via megalin → nephrotoxic acute tubular injury.',dis:'Donnai–Barrow syndrome (LRP2), Imerslund–Gräsbeck (CUBN/AMN: B12 malabsorption + proteinuria). Overflowing light chains in myeloma injure the PT (Fanconi).'}),
+    T('aqp1a','AQP1','ap','channel',[['H2O','in',2]],{name:'Aquaporin-1 (apical)',gene:'AQP1',grp:'na',
+      info:'Constitutive water channel, not regulated by ADH. Present on both membranes, making the PT highly water-permeable so reabsorption stays isosmotic. Defines the Colton blood group antigen.',dis:'AQP1-null humans have a reduced maximal urine concentrating ability.'}),
+    T('urat1','URAT1','ap','carrier',[['Urate','in',1],['OA','out',1]],{name:'Urate/anion exchanger 1',gene:'SLC22A12',grp:'min',
+      info:'Main apical route of urate reabsorption, exchanging luminal urate for intracellular lactate, nicotinate or pyrazinoate. Explains why ≈ 90% of filtered urate is reabsorbed.',drugs:'Inhibited by probenecid, lesinurad, dotinurad, benzbromarone and losartan (uricosuric). Pyrazinamide metabolite fuels the exchanger → hyperuricaemia.',dis:'Loss of function → renal hypouricaemia type 1 (exercise-induced AKI).'}),
+    T('cfex','CFEX','ap','carrier',[['Cl','in',1],['Ox','out',1]],{name:'Cl⁻/oxalate (formate, HCO₃⁻) exchanger',gene:'SLC26A6 (PAT1)',grp:'min',
+      info:'Drives transcellular NaCl reabsorption in the later PT by exchanging Cl⁻ for oxalate or formate, which are recycled. Also secretes oxalate into urine.',dis:'Loss increases intestinal oxalate absorption → hyperoxaluria and calcium-oxalate stones (mouse).'}),
+    T('mrp4','MRP2/4','ap','pump',[['OA','out',1]],{name:'Multidrug-resistance proteins 2 & 4 (ABC transporters)',gene:'ABCC2 · ABCC4',grp:'sec',
+      info:'ATP-driven exit of organic anions taken up basolaterally by OAT1/3 – step 2 of tubular secretion. Substrates: methotrexate, tenofovir, cAMP, urate.',drugs:'Tenofovir accumulates if MRP4/ABCC2 function is reduced → proximal tubulopathy.'}),
+    T('mate','MATE1/2-K','ap','carrier',[['H','in',1],['OC','out',1]],{name:'Multidrug and toxin extrusion proteins',gene:'SLC47A1 · SLC47A2',grp:'sec',
+      info:'Final step of organic-cation secretion: luminal H⁺ exchanged for cationic drugs. Substrates: metformin, creatinine, cimetidine, cisplatin.',drugs:'Cimetidine, trimethoprim, dolutegravir and pyrimethamine inhibit MATEs (and OCT2) → serum creatinine rises without a fall in GFR.'}),
+    // basolateral
+    NKA(),
+    T('nbce1','NBCe1-A','bl','carrier',[['Na','out',1],['HCO3','out',3]],{name:'Electrogenic Na⁺:3 HCO₃⁻ cotransporter',gene:'SLC4A4',grp:'ab',
+      info:'Exports the HCO₃⁻ generated by CA II into blood, together with Na⁺. With a 1:3 stoichiometry it is driven outward by the negative membrane potential. Completes bicarbonate reabsorption.',reg:'Stimulated by angiotensin II.',dis:'SLC4A4 mutations → proximal (type 2) RTA with short stature, band keratopathy, glaucoma, cataracts.'}),
+    T('glut2','GLUT2','bl','carrier',[['Glc','out',1]],{name:'Facilitative glucose transporter 2',gene:'SLC2A2',grp:'na',
+      info:'Passive, high-capacity exit of glucose that SGLT2 concentrated inside the cell.',dis:'Fanconi–Bickel syndrome: hepatorenal glycogen accumulation, Fanconi syndrome, glucose/galactose intolerance.'}),
+    T('lat2','LAT2/4F2hc','bl','carrier',[['AA','out',1]],{name:'Basolateral amino-acid efflux (LAT2–4F2hc, TAT1, y⁺LAT1)',gene:'SLC7A8 · SLC3A2 · SLC16A10 · SLC7A7',grp:'na',
+      info:'Releases reabsorbed amino acids to blood. y⁺LAT1 exports the dibasic amino acids.',dis:'SLC7A7 → lysinuric protein intolerance (hyperammonaemia after protein meals).'}),
+    T('oat1','OAT1/3','bl','carrier',[['OA','in',1],['aKG','out',1]],{name:'Organic anion transporters 1 & 3',gene:'SLC22A6 · SLC22A8',grp:'sec',
+      info:'Step 1 of organic-anion secretion: uptake of anionic drugs from blood in exchange for α-ketoglutarate. Efficient enough that para-aminohippurate (PAH) is almost completely cleared in one pass, so PAH clearance ≈ effective renal plasma flow (≈ 600 mL/min).',
+      drugs:'Substrates: penicillins, cephalosporins, NSAIDs, methotrexate, furosemide and thiazides (they must be secreted to reach their luminal targets), tenofovir, adefovir. Probenecid inhibits (prolongs penicillin levels).'}),
+    T('nadc3','NaDC3','bl','carrier',[['Na','in',3],['aKG','in',1]],{name:'Na⁺-dicarboxylate cotransporter 3',gene:'SLC13A3',grp:'sec',
+      info:'Recycles α-ketoglutarate back into the cell so OAT1/3 always has a counter-ion to exchange – a tertiary active transport chain that ultimately runs on the Na⁺ pump.'}),
+    T('oct2','OCT2','bl','carrier',[['OC','in',1]],{name:'Organic cation transporter 2',gene:'SLC22A2',grp:'sec',
+      info:'Electrogenic uptake of organic cations, driven by the inside-negative membrane potential. Partner of apical MATE1/2-K.',drugs:'Metformin, cisplatin (uptake → nephrotoxicity), creatinine (≈ 10–20% of creatinine excretion is secretion). Inhibited by cimetidine, trimethoprim, dolutegravir.'}),
+    T('glut9','GLUT9','bl','carrier',[['Urate','out',1]],{name:'Urate uniporter (URATv1)',gene:'SLC2A9',grp:'min',
+      info:'Voltage-driven exit of reabsorbed urate to blood. Common SLC2A9 variants explain much of the population variation in serum urate.',dis:'Loss → renal hypouricaemia type 2.'}),
+    T('xpr1','XPR1','bl','carrier',[['Pi','out',1]],{name:'Xenotropic and polytropic retrovirus receptor 1 (phosphate exporter)',gene:'XPR1',grp:'min',
+      info:'Identified as the basolateral exit pathway for reabsorbed phosphate; kidney-specific deletion causes phosphate wasting and a Fanconi-like picture.'}),
+    T('kbl','K⁺ channels','bl','channel',[['K','out',1]],{name:'Basolateral K⁺ channels (TASK2, Kir4.2)',gene:'KCNK5 · KCNJ15',grp:'na',
+      info:'Recycle the K⁺ brought in by the Na⁺ pump and hold the membrane potential negative, which powers electrogenic transporters such as NBCe1 and OCT2.'}),
+    T('aqp1b','AQP1','bl','channel',[['H2O','out',2]],{name:'Aquaporin-1 (basolateral)',gene:'AQP1',grp:'na',info:'Water leaves the cell to the interstitium and is taken up by peritubular capillaries, whose high oncotic pressure (proteins were left behind at filtration) pulls fluid in.'}),
+  ],
+  para:[
+    {id:'p_h2o',sp:'H2O',dir:'abs',n:1,via:'claudin-2 water pore',info:'Claudin-2 forms cation- and water-selective pores; the PT tight junction is "leaky" (low resistance).'},
+    {id:'p_cl',sp:'Cl',dir:'abs',n:1,via:'claudin-2 / paracellular',info:'Late PT: luminal Cl⁻ is concentrated (HCO₃⁻ was preferentially removed), so Cl⁻ diffuses paracellularly and makes the lumen slightly positive.'},
+    {id:'p_ca',sp:'Ca',dir:'abs',n:1,via:'claudin-2',info:'≈ 60–70% of filtered Ca²⁺ is reabsorbed here, mostly paracellularly by solvent drag and the lumen-positive voltage.'},
+    {id:'p_k',sp:'K',dir:'abs',n:1,via:'solvent drag',info:'≈ 65% of filtered K⁺ follows water paracellularly.'},
+  ],
+  mods:[
+    {id:'sglt2i',label:'SGLT2 inhibitor',kind:'drug',block:['sglt2'],desc:'Empagliflozin/dapagliflozin block SGLT2 → ≈ 60–80 g glucose/day lost in urine, mild osmotic diuresis and natriuresis. More Na⁺ reaches the macula densa → tubuloglomerular feedback constricts the afferent arteriole → lower glomerular pressure. This is the leading explanation for their kidney and heart protection. Risk: euglycaemic ketoacidosis, genital mycotic infections.'},
+    {id:'acz',label:'Acetazolamide',kind:'drug',block:['ca4'],slow:['nhe3','nbce1'],desc:'Inhibits carbonic anhydrase → filtered HCO₃⁻ is not reclaimed → alkaline urine, hyperchloraemic metabolic acidosis, mild K⁺ loss. Uses: altitude sickness, glaucoma, idiopathic intracranial hypertension, correcting metabolic alkalosis.'},
+    {id:'pth',label:'PTH',kind:'hormone',block:['napi'],slow:['nhe3'],desc:'PTH (cAMP/PKA and PKC) internalises NaPi-IIa/c → phosphaturia, inhibits NHE3 (mild bicarbonaturia) and induces 1α-hydroxylase (more calcitriol). Hyperparathyroidism therefore causes hypophosphataemia.'},
+    {id:'fgf23',label:'FGF23',kind:'hormone',block:['napi'],desc:'Bone-derived FGF23, acting with Klotho, removes NaPi-II from the brush border and suppresses 1α-hydroxylase. Excess FGF23 (X-linked hypophosphataemia, tumour-induced osteomalacia) → phosphate wasting and rickets/osteomalacia. Burosumab is an anti-FGF23 antibody.'},
+    {id:'ang2',label:'Angiotensin II',kind:'hormone',boost:['nhe3','nbce1','nka'],desc:'At picomolar levels Ang II (AT1 receptors) potently stimulates NHE3 and NBCe1 → more Na⁺ and HCO₃⁻ reabsorption. This contributes to contraction alkalosis in volume depletion.'},
+    {id:'probenecid',label:'Probenecid',kind:'drug',block:['oat1','urat1'],desc:'Blocks OAT1/3 (less secretion of penicillin, cidofovir; raises their levels) and URAT1 (less urate reabsorption → uricosuria for gout).'},
+    {id:'cimetidine',label:'Cimetidine / trimethoprim',kind:'drug',block:['oct2','mate'],desc:'Block OCT2/MATE-mediated creatinine secretion → serum creatinine rises ≈ 10–20% with no true change in GFR. Also raises metformin levels.'},
+    {id:'fanconi',label:'Fanconi syndrome',kind:'disease',block:['sglt2','b0at1','napi','megalin','rbat'],slow:['nhe3','nbce1','nka'],desc:'Generalised PT failure: glucosuria with normal blood glucose, generalised aminoaciduria, phosphaturia (rickets/osteomalacia), bicarbonaturia (proximal RTA type 2), uricosuria and low-molecular-weight proteinuria. Causes: cystinosis (CTNS), Dent disease (CLCN5), Lowe syndrome (OCRL), Wilson disease, myeloma light chains, tenofovir, ifosfamide, expired tetracyclines, lead.'},
+    {id:'cystinuria',label:'Cystinuria',kind:'disease',block:['rbat'],desc:'Defective rBAT/b⁰⁺AT → cystine, ornithine, lysine, arginine lost in urine. Only cystine matters clinically because it precipitates in acidic urine → staghorn and recurrent stones; positive sodium-cyanide–nitroprusside test.'},
+    {id:'acidosis',label:'Chronic acidosis',kind:'state',boost:['nhe3','nbce1'],desc:'Metabolic acidosis upregulates NHE3, NBCe1 and the enzymes of glutamine metabolism, multiplying ammonium production. Every NH₄⁺ excreted generates one "new" HCO₃⁻ for the blood.'},
+  ],
+  tour:[
+    {text:'This is one cell of the <b>proximal convoluted tubule</b>. Filtrate is above, blood is below. The brush border on top multiplies the surface area about forty-fold.',focus:[]},
+    {text:'Everything starts with the <b>Na⁺/K⁺-ATPase</b> on the basolateral side. Pumping 3 Na⁺ out and 2 K⁺ in keeps cell Na⁺ low and the interior negative.',focus:['nka']},
+    {text:'Na⁺ now wants to rush in from the lumen. <b>SGLT2</b> lets it in only if it brings glucose along, so glucose climbs its gradient for free.',focus:['sglt2']},
+    {text:'Glucose collected inside leaves passively through <b>GLUT2</b>. Amino acids take the same two-step route via <b>B⁰AT1</b> and basolateral exporters.',focus:['glut2','b0at1','lat2']},
+    {text:'<b>NHE3</b> trades luminal Na⁺ for H⁺. The secreted H⁺ meets filtered HCO₃⁻, and <b>CA IV</b> turns them into CO₂ and water.',focus:['nhe3','ca4']},
+    {text:'CO₂ diffuses in, CA II re-forms H⁺ and HCO₃⁻, and <b>NBCe1</b> carries the HCO₃⁻ to blood with Na⁺. That reclaims about 80% of the filtered bicarbonate.',focus:['nbce1','ca4','nhe3']},
+    {text:'<b>NaPi-II</b> reabsorbs phosphate. PTH and FGF23 pull it out of the membrane, which is why both hormones cause phosphaturia.',focus:['napi','xpr1']},
+    {text:'Filtered proteins are swallowed by <b>megalin–cubilin</b> endocytosis and digested in lysosomes. Aminoglycosides sneak in the same way.',focus:['megalin']},
+    {text:'Secretion runs the other way. <b>OAT1/3</b> and <b>OCT2</b> pull drugs from blood; <b>MRP2/4</b> and <b>MATE</b> push them into urine.',focus:['oat1','oct2','mrp4','mate','nadc3']},
+    {text:'Water follows the solute through <b>AQP1</b> and the leaky claudin-2 junctions, so the fluid leaving the PT is still ≈ 300 mOsm/kg, with two-thirds of its volume gone.',focus:['aqp1a','aqp1b','p_h2o','p_cl','p_ca']},
+  ]
+});
+
+defCell({
+  id:'pst', organ:'kidney', parent:'nephron', name:'Proximal straight tubule (S3)', short:'S3 cell',
+  kicker:'Level 4 · Cell · Pars recta',
+  overview:'The S3 segment runs through the medullary ray and outer stripe. Cells are shorter, with fewer mitochondria. High-affinity SGLT1 scavenges the last glucose. S3 sits in a region of low oxygen tension and is the segment most damaged in ischaemic acute tubular necrosis.',
+  chips:[['Glucose','remaining ≈ 3% via SGLT1'],['Mitochondria','fewer than S1'],['Ischaemic ATN','most vulnerable'],['Organic anion secretion','high (OAT3)']],
+  top:{label:'Tubular lumen', conc:'glucose ≈ 0.5 mM'},
+  bottom:{label:'Interstitium (outer stripe, low pO₂)', conc:''},
+  features:{brush:true, mito:6, infold:false, cilium:true},
+  reactions:[{text:'CA II: CO₂ + H₂O → H⁺ + HCO₃⁻'}],
+  transporters:[
+    T('sglt1','SGLT1','ap','carrier',[['Na','in',2],['Glc','in',1]],{name:'Sodium–glucose cotransporter 1',gene:'SLC5A1',
+      info:'High-affinity, low-capacity 2 Na⁺:1 glucose symporter. Coupling two Na⁺ lets it pull glucose up a much steeper gradient, so it clears the low glucose left after S1/S2. When SGLT2 is blocked, SGLT1 reabsorbs up to ≈ 40% of filtered glucose, which is why gliflozins cause only partial glucosuria.',dis:'SLC5A1 mutations → glucose–galactose malabsorption (mainly intestinal).'}),
+    T('nhe3','NHE3','ap','carrier',[['Na','in',1],['H','out',1]],{name:'Na⁺/H⁺ exchanger 3',gene:'SLC9A3',info:'Lower expression than in S1/S2.'}),
+    T('napi','NaPi-IIa','ap','carrier',[['Na','in',3],['Pi','in',1]],{name:'Na⁺-phosphate cotransporter',gene:'SLC34A1',info:'Expressed along the whole PT; in Pi deprivation it is recruited into S3 brush border too.'}),
+    T('aqp1a','AQP1','ap','channel',[['H2O','in',2]],{name:'Aquaporin-1',gene:'AQP1',info:'Constitutive water channel.'}),
+    T('oat3a','URAT1','ap','carrier',[['Urate','in',1],['OA','out',1]],{name:'Urate/anion exchanger 1',gene:'SLC22A12',info:'Urate reabsorption continues in S3.'}),
+    NKA(),
+    T('glut1','GLUT1','bl','carrier',[['Glc','out',1]],{name:'Facilitative glucose transporter 1',gene:'SLC2A1',info:'High-affinity uniporter matched to SGLT1 (GLUT2 pairs with SGLT2 upstream).'}),
+    T('oat3','OAT3','bl','carrier',[['OA','in',1],['aKG','out',1]],{name:'Organic anion transporter 3',gene:'SLC22A8',info:'S3 is a major site of organic-anion secretion (penicillin, furosemide).'}),
+    T('kbl','K⁺ channel','bl','channel',[['K','out',1]],{name:'Basolateral K⁺ channel',gene:'KCNK5',info:'K⁺ recycling.'}),
+    T('aqp1b','AQP1','bl','channel',[['H2O','out',2]],{name:'Aquaporin-1 (basolateral)',gene:'AQP1',info:'Water exit.'}),
+  ],
+  para:[{id:'p_h2o',sp:'H2O',dir:'abs',n:1,via:'claudin-2'},{id:'p_cl',sp:'Cl',dir:'abs',n:1,via:'paracellular'}],
+  mods:[
+    {id:'sglt2i',label:'SGLT2 inhibitor (upstream)',kind:'drug',boost:['sglt1','glut1'],desc:'With SGLT2 blocked upstream, far more glucose reaches S3 and SGLT1 works at full capacity, reclaiming up to ≈ 40% of the filtered load. Sotagliflozin blocks both SGLT1 and SGLT2.'},
+    {id:'ischemia',label:'Ischaemia (ATN)',kind:'disease',block:['nka','sglt1','nhe3','napi'],desc:'Low O₂ → ATP depletion → the Na⁺ pump fails, the cytoskeleton collapses, Na⁺/K⁺-ATPase redistributes to the apical membrane, the brush border sheds, and cells slough into the lumen forming "muddy brown" granular casts. FENa > 2%.'},
+  ],
+  tour:[
+    {text:'The <b>S3</b> segment finishes the proximal tubule. Little glucose is left, so it switches to the high-affinity <b>SGLT1</b>, which couples two Na⁺ per glucose.',focus:['sglt1']},
+    {text:'<b>GLUT1</b> releases the glucose. S1/S2 pairs SGLT2 with GLUT2; S3 pairs SGLT1 with GLUT1.',focus:['glut1']},
+    {text:'S3 is a major organic-anion secretory site via <b>OAT3</b>. It also sits where O₂ is scarce, so it is the first to fail in ischaemia.',focus:['oat3','nka']},
+  ]
+});
+
+defCell({
+  id:'tdl', organ:'kidney', parent:'nephron', name:'Thin descending limb', short:'tDL cell',
+  kicker:'Level 4 · Cell · Loop of Henle',
+  overview:'Flat squamous cells with almost no mitochondria and no active transport worth mentioning. Upper (outer-medullary) tDL of long loops is rich in AQP1 and very water-permeable but nearly impermeable to NaCl. As it dips into a hypertonic medulla, water is drawn out and the fluid concentrates towards 1200 mOsm/kg.',
+  chips:[['Water reabsorbed','≈ 15% of filtered'],['NaCl permeability','very low'],['Active transport','negligible'],['Fluid at hairpin','up to 1200 mOsm/kg']],
+  top:{label:'Lumen · fluid concentrating 300 → 1200 mOsm/kg', conc:''},
+  bottom:{label:'Hypertonic medullary interstitium', conc:'NaCl + urea up to 1200 mOsm/kg'},
+  features:{brush:false, mito:1, infold:false, flat:true},
+  transporters:[
+    T('aqp1a','AQP1','ap','channel',[['H2O','in',2]],{name:'Aquaporin-1 (apical)',gene:'AQP1',info:'Here water flows OUT of the lumen: the interstitium is hypertonic, so water leaves the tubule, through the cell, into the medulla. Lower tDL of long loops (inner medulla) loses AQP1 and becomes much less water-permeable.'}),
+    T('uta2','UT-A2','ap','channel',[['Urea','out',1]],{name:'Urea transporter A2',gene:'SLC14A2',info:'Lets urea from the medullary interstitium enter the descending limb – part of medullary urea recycling.'}),
+    T('aqp1b','AQP1','bl','channel',[['H2O','out',2]],{name:'Aquaporin-1 (basolateral)',gene:'AQP1',info:'Water exits to the interstitium and is removed by ascending vasa recta.'}),
+    T('uta2b','UT-A2','bl','channel',[['Urea','in',1]],{name:'Urea transporter A2 (basolateral)',gene:'SLC14A2',info:'Interstitial urea entry.'}),
+  ],
+  para:[],
+  mods:[
+    {id:'aqp1ko',label:'AQP1 deficiency',kind:'disease',block:['aqp1a','aqp1b'],desc:'Without AQP1 the descending limb cannot equilibrate with the medulla, so the countercurrent multiplier is far less effective. Colton-null people concentrate urine to only ≈ 450–750 mOsm/kg after water deprivation.'},
+  ],
+  tour:[
+    {text:'The <b>thin descending limb</b> does almost nothing actively. It is a passive water exit lined with <b>AQP1</b>.',focus:['aqp1a','aqp1b']},
+    {text:'Because it lets water out but keeps NaCl in, fluid going down the loop concentrates until it matches the medullary interstitium.',focus:['aqp1a','aqp1b']},
+    {text:'Urea enters through <b>UT-A2</b>, recycling urea that the inner medullary collecting duct released.',focus:['uta2','uta2b']},
+  ]
+});
+
+defCell({
+  id:'tal_thin', organ:'kidney', parent:'nephron', name:'Thin ascending limb', short:'tAL cell',
+  kicker:'Level 4 · Cell · Loop of Henle',
+  overview:'Present only in long loops, in the inner medulla. The epithelium is completely water-impermeable but highly permeable to NaCl. Fluid arriving from the hairpin is saltier than the interstitium, so NaCl diffuses out passively, diluting the tubular fluid without any pumping.',
+  chips:[['Water permeability','≈ zero'],['NaCl exit','passive'],['Main Cl⁻ channel','ClC-K1'],['Urea','enters']],
+  top:{label:'Lumen · fluid rich in NaCl', conc:''},
+  bottom:{label:'Inner medullary interstitium', conc:''},
+  features:{brush:false, mito:1, flat:true},
+  transporters:[
+    T('clck1a','ClC-K1','ap','channel',[['Cl','in',1]],{name:'Kidney chloride channel K1 (with barttin)',gene:'CLCNKA · BSND',info:'Abundant on both membranes of the tAL, giving very high transcellular Cl⁻ permeability. Requires the β-subunit barttin.',dis:'Barttin (BSND) loss inactivates ClC-K1 and ClC-Kb → Bartter syndrome type 4 with sensorineural deafness.'}),
+    T('clck1b','ClC-K1','bl','channel',[['Cl','out',1]],{name:'Kidney chloride channel K1 (basolateral)',gene:'CLCNKA · BSND',info:'Cl⁻ exits to the interstitium.'}),
+  ],
+  para:[{id:'p_na',sp:'Na',dir:'abs',n:1,via:'cation-selective junction',info:'Na⁺ follows Cl⁻ out paracellularly.'},{id:'p_urea',sp:'Urea',dir:'sec',n:1,via:'paracellular',info:'Urea diffuses into the tAL from the urea-rich inner medulla.'}],
+  mods:[{id:'bartter4',label:'Bartter type 4 (barttin)',kind:'disease',block:['clck1a','clck1b'],desc:'Loss of barttin disables ClC-K channels here and in the TAL, cutting the medullary gradient. Antenatal Bartter syndrome with polyhydramnios, salt wasting and deafness (barttin is also needed in the inner ear).'}],
+  tour:[{text:'The <b>thin ascending limb</b> is sealed to water. NaCl simply diffuses out down its concentration gradient, through <b>ClC-K1</b> for Cl⁻ and between the cells for Na⁺.',focus:['clck1a','clck1b','p_na']}]
+});
+
+defCell({
+  id:'tal', organ:'kidney', parent:'nephron', name:'Thick ascending limb (TAL)', short:'TAL cell',
+  kicker:'Level 4 · Cell · Diluting segment',
+  overview:'The engine of the countercurrent multiplier. It actively pumps NaCl out while staying impermeable to water, so tubular fluid leaves at ≈ 100 mOsm/kg and the outer medulla becomes hypertonic. K⁺ recycled through ROMK makes the lumen positive (+8 mV), which drives Na⁺, Ca²⁺ and Mg²⁺ between the cells.',
+  chips:[['Na⁺ reabsorbed','≈ 25%'],['Water','0% (impermeable)'],['Mg²⁺','≈ 60% (main site)'],['Ca²⁺','≈ 20%'],['Lumen','+8 mV'],['Fluid exits','≈ 100 mOsm/kg']],
+  top:{label:'Lumen · fluid becoming dilute', conc:''},
+  bottom:{label:'Outer medullary interstitium', conc:''},
+  features:{brush:false, mito:12, infold:true, cilium:true},
+  reactions:[{text:'Uromodulin made here: the most abundant urinary protein'}],
+  transporters:[
+    T('nkcc2','NKCC2','ap','carrier',[['Na','in',1],['K','in',1],['Cl','in',2]],{name:'Na⁺-K⁺-2Cl⁻ cotransporter 2',gene:'SLC12A1',
+      info:'Electroneutral uptake of 1 Na⁺, 1 K⁺ and 2 Cl⁻. Drives ≈ 25% of filtered NaCl reabsorption. Luminal K⁺ would quickly run out, so ROMK recycles it.',reg:'Stimulated by ADH (V2/cAMP) and the WNK–SPAK/OSR1 kinase pathway; inhibited by CaSR activation and PGE2.',drugs:'Loop diuretics bind its Cl⁻ site from the lumen: furosemide, bumetanide, torsemide, ethacrynic acid (the non-sulfonamide option).',dis:'Bartter syndrome type 1 (antenatal).'}),
+    T('romk','ROMK','ap','channel',[['K','out',1]],{name:'Renal outer medullary K⁺ channel (Kir1.1)',gene:'KCNJ1',
+      info:'Recycles K⁺ back into the lumen so NKCC2 keeps working. The extra positive charge returned to the lumen creates the lumen-positive voltage.',reg:'Inhibited by CaSR activation (via arachidonic acid metabolites).',dis:'Bartter syndrome type 2 (antenatal; transient neonatal hyperkalaemia).'}),
+    T('nhe3','NHE3','ap','carrier',[['Na','in',1],['H','out',1]],{name:'Na⁺/H⁺ exchanger 3',gene:'SLC9A3',info:'The TAL reabsorbs ≈ 10–15% of filtered HCO₃⁻.'}),
+    T('umod','Uromodulin','ap','vesicle',[['THP','out',1]],{name:'Uromodulin (Tamm–Horsfall protein) secretion',gene:'UMOD',rate:0.3,info:'GPI-anchored protein cleaved into urine. It protects against UTI (binds type-1 fimbriated E. coli) and stones, and forms the matrix of all urinary casts.',dis:'UMOD mutations → autosomal dominant tubulointerstitial kidney disease (ADTKD-UMOD) with early gout.'}),
+    NKA(),
+    T('clckb','ClC-Kb','bl','channel',[['Cl','out',1]],{name:'Kidney chloride channel Kb + barttin',gene:'CLCNKB · BSND',info:'Main basolateral Cl⁻ exit.',dis:'CLCNKB → Bartter type 3 ("classic", can mimic Gitelman). BSND → type 4.'}),
+    T('kcc4','KCC4','bl','carrier',[['K','out',1],['Cl','out',1]],{name:'K⁺-Cl⁻ cotransporter 4',gene:'SLC12A7',info:'Additional K⁺ and Cl⁻ exit.'}),
+    T('casr','CaSR','bl','receptor',[],{name:'Calcium-sensing receptor',gene:'CASR',info:'Senses interstitial Ca²⁺ and Mg²⁺. When activated it inhibits ROMK and NKCC2 (and claudin-14 blocks claudin-16), reducing the lumen-positive voltage and therefore paracellular Ca²⁺/Mg²⁺ reabsorption. This is how hypercalcaemia causes calciuria and polyuria.',drugs:'Cinacalcet (calcimimetic) activates CaSR.',dis:'Gain of function → autosomal dominant hypocalcaemia / Bartter type 5. Loss of function → familial hypocalciuric hypercalcaemia (FHH).'}),
+  ],
+  para:[
+    {id:'p_na',sp:'Na',dir:'abs',n:1,via:'claudin-10b',info:'Half of TAL Na⁺ reabsorption is paracellular, driven by the lumen-positive voltage. No extra ATP needed.'},
+    {id:'p_ca',sp:'Ca',dir:'abs',n:1,via:'claudin-16/19',info:'Driven by the +8 mV lumen. Claudin-16 (paracellin-1) and claudin-19 form the divalent cation pore.'},
+    {id:'p_mg',sp:'Mg',dir:'abs',n:1,via:'claudin-16/19',info:'The TAL is the main site of Mg²⁺ reabsorption (≈ 60%).'},
+  ],
+  mods:[
+    {id:'loop',label:'Furosemide',kind:'drug',block:['nkcc2','p_ca','p_mg','p_na'],slow:['romk'],desc:'Blocks NKCC2 from the lumen (must be secreted by OAT1/3 first). Lumen-positive voltage collapses → loss of Na⁺, K⁺, Ca²⁺ and Mg²⁺. The medullary gradient washes out, so urine cannot be concentrated or diluted. Uses: oedema, acute pulmonary oedema, hypercalcaemia (with saline). Adverse: hypokalaemic metabolic alkalosis, hypomagnesaemia, ototoxicity (NKCC1 in the inner ear), gout. Furosemide also blocks macula-densa NKCC2 → renin release.'},
+    {id:'adh',label:'ADH (vasopressin)',kind:'hormone',boost:['nkcc2','romk'],desc:'V2-receptor cAMP signalling increases NKCC2 phosphorylation and trafficking, strengthening the medullary gradient during antidiuresis.'},
+    {id:'hyperca',label:'Hypercalcaemia',kind:'state',slow:['romk','nkcc2'],block:['p_ca','p_mg'],desc:'CaSR activation inhibits ROMK/NKCC2 and induces claudin-14, closing the paracellular divalent pathway → calciuria, polyuria and a loop-diuretic-like state ("nephrogenic DI" of hypercalcaemia).'},
+    {id:'bartter1',label:'Bartter type 1/2',kind:'disease',block:['nkcc2','romk','p_ca','p_mg'],desc:'Loss of NKCC2 (type 1) or ROMK (type 2). The kidney behaves as if on lifelong furosemide: salt wasting, hypokalaemic metabolic alkalosis, high renin and aldosterone with NORMAL blood pressure, hypercalciuria and nephrocalcinosis, polyhydramnios in utero. Treat with NSAIDs (indomethacin), K⁺, and spironolactone.'},
+    {id:'bartter3',label:'Bartter type 3',kind:'disease',block:['clckb'],slow:['nkcc2'],desc:'CLCNKB loss: Cl⁻ cannot leave basolaterally; milder, later presentation, sometimes hypomagnesaemia – overlaps with Gitelman because ClC-Kb is also in the DCT.'},
+    {id:'fhhnc',label:'FHHNC (claudin-16/19)',kind:'disease',block:['p_ca','p_mg'],desc:'Familial hypomagnesaemia with hypercalciuria and nephrocalcinosis: the paracellular Ca²⁺/Mg²⁺ pore is defective. Progressive CKD; CLDN19 cases also have ocular defects.'},
+  ],
+  tour:[
+    {text:'The <b>thick ascending limb</b> is the nephron’s salt pump. Its mitochondria-packed basolateral side powers the <b>Na⁺/K⁺-ATPase</b>.',focus:['nka']},
+    {text:'<b>NKCC2</b> takes up 1 Na⁺, 1 K⁺ and 2 Cl⁻ together. This is the furosemide target.',focus:['nkcc2']},
+    {text:'Luminal K⁺ is scarce, so <b>ROMK</b> recycles it back out. Each recycled K⁺ leaves a positive charge in the lumen: about +8 mV.',focus:['romk','nkcc2']},
+    {text:'That positive lumen pushes Na⁺, <b>Ca²⁺ and Mg²⁺</b> between the cells through claudin-16/19. This is why loop diuretics waste calcium and magnesium.',focus:['p_ca','p_mg','p_na']},
+    {text:'Cl⁻ leaves through <b>ClC-Kb + barttin</b>. No aquaporins anywhere, so water stays behind and the fluid becomes dilute.',focus:['clckb','kcc4']},
+    {text:'<b>CaSR</b> on the blood side acts as a brake. High Ca²⁺ shuts ROMK and the divalent pore so the extra calcium is excreted.',focus:['casr','romk']},
+  ]
+});
+
+defCell({
+  id:'md', organ:'kidney', parent:'nephron', name:'Macula densa', short:'Macula densa',
+  kicker:'Level 4 · Cell · Juxtaglomerular apparatus',
+  overview:'A plaque of ≈ 25 tightly packed cells at the end of the TAL, where the tubule touches its own glomerulus between afferent and efferent arterioles. These cells sense luminal NaCl through NKCC2 and signal to the vessels: tubuloglomerular feedback (TGF) for GFR, and renin release for blood pressure.',
+  chips:[['Senses','luminal Cl⁻ via NKCC2'],['↑ NaCl','afferent constriction (↓GFR)'],['↓ NaCl','renin release'],['Partners','JG cells, extraglomerular mesangium']],
+  top:{label:'Lumen · end of TAL (NaCl delivery)', conc:'≈ 20–60 mM Cl⁻'},
+  bottom:{label:'Extraglomerular mesangium → afferent arteriole & juxtaglomerular (renin) cells', conc:''},
+  features:{brush:false, mito:4, cilium:true, tall:true},
+  reactions:[{text:'nNOS → NO (tonic dilator)'},{text:'COX-2 → PGE₂ (↑ when NaCl is low)'}],
+  transporters:[
+    T('nkcc2','NKCC2','ap','carrier',[['Na','in',1],['K','in',1],['Cl','in',2]],{name:'NKCC2 (sensor isoforms B/A)',gene:'SLC12A1',info:'Here NKCC2 is a sensor. Its uptake rate tracks luminal Cl⁻ concentration, translating NaCl delivery into cell Na⁺/Cl⁻ and volume.',drugs:'Loop diuretics block it → the macula densa senses "low salt" → renin rises.'}),
+    T('romk','ROMK','ap','channel',[['K','out',1]],{name:'ROMK',gene:'KCNJ1',info:'K⁺ recycling as in the TAL.'}),
+    T('nhe2','NHE2','ap','carrier',[['Na','in',1],['H','out',1]],{name:'Na⁺/H⁺ exchanger 2',gene:'SLC9A2',info:'Couples luminal Na⁺ to cell pH changes during sensing.'}),
+    T('atp','ATP release','bl','channel',[['ATP','out',1]],{name:'Basolateral ATP release (pannexin-1 / maxi-anion channel)',gene:'PANX1',info:'High NaCl uptake → cell swelling and depolarisation → ATP release basolaterally. Ecto-nucleotidases (CD39/CD73) convert ATP to adenosine, which acts on A1 receptors of the afferent arteriole → vasoconstriction → GFR falls. That is tubuloglomerular feedback.'}),
+    T('pge','PGE₂ / NO','bl','channel',[['PGE2','out',1],['NO','out',1]],{name:'COX-2-derived PGE₂ and nNOS-derived NO',gene:'PTGS2 · NOS1',rate:0.6,info:'Low luminal NaCl induces COX-2 → PGE₂ acting on EP2/EP4 receptors of juxtaglomerular cells → cAMP → renin release. NO dampens TGF.',drugs:'NSAIDs (COX inhibitors) blunt renin release → hyporeninaemic hypoaldosteronism (type 4 RTA, hyperkalaemia).'}),
+    T('nka','Na⁺/K⁺-ATPase','bl','pump',[['Na','out',3],['K','in',2]],{name:'Na⁺/K⁺-ATPase (low density)',gene:'ATP1A1',rate:0.4,info:'Macula densa cells have few pumps, so cell Na⁺ rises with NaCl delivery, which is part of the sensing mechanism.'}),
+  ],
+  para:[],
+  mods:[
+    {id:'highnacl',label:'High NaCl delivery',kind:'state',boost:['nkcc2','atp'],block:['pge'],desc:'More NaCl arrives (e.g. GFR rising, SGLT2 inhibitor upstream). NKCC2 uptake rises → ATP/adenosine → afferent arteriole constricts → GFR returns toward normal (TGF). Renin is suppressed.'},
+    {id:'lownacl',label:'Low NaCl delivery',kind:'state',slow:['nkcc2'],block:['atp'],boost:['pge'],desc:'Volume depletion or low GFR → less NaCl → COX-2/PGE₂ and NO rise → afferent dilates and juxtaglomerular cells secrete renin → angiotensin II → aldosterone.'},
+    {id:'loop',label:'Loop diuretic',kind:'drug',block:['nkcc2','atp'],boost:['pge'],desc:'By blocking NKCC2, loop diuretics make the macula densa think NaCl is low → strong renin release and loss of TGF.'},
+    {id:'nsaid',label:'NSAID',kind:'drug',block:['pge'],desc:'Blocks COX-2 → less PGE₂-driven renin and afferent vasodilation. In volume-depleted patients this precipitates AKI; it also causes hyperkalaemia via low renin/aldosterone.'},
+  ],
+  tour:[
+    {text:'The <b>macula densa</b> is a salt sensor where the tubule touches its own glomerulus.',focus:[]},
+    {text:'<b>NKCC2</b> uptake reports luminal Cl⁻. More salt means more uptake.',focus:['nkcc2']},
+    {text:'With high salt, cells release <b>ATP</b>, which becomes adenosine and constricts the afferent arteriole, so GFR drops. That loop is tubuloglomerular feedback.',focus:['atp']},
+    {text:'With low salt, <b>COX-2 → PGE₂</b> tells neighbouring juxtaglomerular cells to secrete renin.',focus:['pge']},
+  ]
+});
+
+defCell({
+  id:'dct', organ:'kidney', parent:'nephron', name:'Distal convoluted tubule', short:'DCT cell',
+  kicker:'Level 4 · Cell · Distal nephron',
+  overview:'Cuboidal cells with the highest mitochondrial density in the nephron. DCT1 reabsorbs NaCl through the thiazide-sensitive NCC and Mg²⁺ through TRPM6. DCT2 and the connecting tubule add TRPV5 for regulated, transcellular Ca²⁺ reabsorption. Water-impermeable, so it keeps diluting the fluid.',
+  chips:[['Na⁺ reabsorbed','≈ 5–7%'],['Mg²⁺','fine control (≈ 10%)'],['Ca²⁺','active, PTH-regulated'],['Water','impermeable'],['Fluid','≈ 60–100 mOsm/kg']],
+  top:{label:'Lumen · cortical distal tubule', conc:''},
+  bottom:{label:'Cortical interstitium', conc:''},
+  features:{brush:false, mito:16, infold:true, cilium:true},
+  reactions:[{text:'WNK1/WNK4 → SPAK/OSR1 → phosphorylate & activate NCC'},{text:'Calbindin-D28k shuttles Ca²⁺ across the cytosol'}],
+  transporters:[
+    T('ncc','NCC','ap','carrier',[['Na','in',1],['Cl','in',1]],{name:'Thiazide-sensitive Na⁺-Cl⁻ cotransporter',gene:'SLC12A3',
+      info:'Electroneutral Na⁺:Cl⁻ symporter, the defining transporter of DCT1. Activity is set by phosphorylation from the WNK–SPAK/OSR1 cascade.',reg:'Activated by angiotensin II, aldosterone, hypokalaemia, insulin, sympathetic tone. Inhibited when plasma K⁺ rises (the "potassium switch" via Kir4.1 and intracellular Cl⁻).',drugs:'Thiazides (hydrochlorothiazide) and thiazide-like diuretics (chlorthalidone, indapamide, metolazone).',dis:'Loss → Gitelman syndrome. Excess activity (WNK1/WNK4/KLHL3/CUL3 mutations) → Gordon syndrome (familial hyperkalaemic hypertension).'}),
+    T('trpm6','TRPM6','ap','channel',[['Mg','in',1]],{name:'Transient receptor potential melastatin 6',gene:'TRPM6',info:'The gatekeeper of active Mg²⁺ reabsorption; driven by the negative cell voltage set by Kir4.1/5.1.',reg:'Stimulated by EGF (basolateral EGFR) and insulin.',drugs:'EGFR antibodies (cetuximab, panitumumab) cause hypomagnesaemia. Chronic PPIs also cause Mg loss (mainly intestinal TRPM6/7).',dis:'TRPM6 mutations → hypomagnesaemia with secondary hypocalcaemia.'}),
+    T('trpv5','TRPV5','ap','channel',[['Ca','in',1]],{name:'Transient receptor potential vanilloid 5 (DCT2/CNT)',gene:'TRPV5',info:'Rate-limiting entry step for transcellular Ca²⁺ reabsorption; ≈ 10–15% of filtered Ca²⁺ is fine-tuned here.',reg:'PTH, calcitriol and Klotho increase TRPV5 activity and abundance.'}),
+    NKA({grp:undefined}),
+    T('clckb','ClC-Kb','bl','channel',[['Cl','out',1]],{name:'ClC-Kb + barttin',gene:'CLCNKB · BSND',info:'Cl⁻ exit.'}),
+    T('kir','Kir4.1/5.1','bl','channel',[['K','out',1]],{name:'Inwardly rectifying K⁺ channel 4.1/5.1',gene:'KCNJ10 · KCNJ16',info:'Sets the basolateral membrane voltage and senses plasma K⁺. Low K⁺ hyperpolarises the cell → Cl⁻ falls → WNK activates NCC (this is why hypokalaemia drives NaCl retention).',dis:'KCNJ10 → EAST/SeSAME syndrome (epilepsy, ataxia, deafness, Gitelman-like tubulopathy).'}),
+    T('ncx','NCX1','bl','carrier',[['Na','in',3],['Ca','out',1]],{name:'Na⁺/Ca²⁺ exchanger 1',gene:'SLC8A1',info:'Main basolateral Ca²⁺ exit, using the Na⁺ gradient. Thiazides lower cell Na⁺ → NCX works harder → more Ca²⁺ reabsorbed → hypocalciuria.'}),
+    T('pmca','PMCA1b','bl','pump',[['Ca','out',1]],{name:'Plasma-membrane Ca²⁺-ATPase 1b',gene:'ATP2B1',info:'ATP-driven Ca²⁺ exit, complementing NCX1.'}),
+    T('cnnm2','CNNM2','bl','carrier',[['Mg','out',1]],{name:'Cyclin M2 (Mg²⁺ extrusion, likely Na⁺-coupled)',gene:'CNNM2',info:'Basolateral exit of reabsorbed Mg²⁺.',dis:'CNNM2 mutations → hypomagnesaemia, seizures, intellectual disability.'}),
+    T('egfr','EGFR','bl','receptor',[],{name:'Epidermal growth factor receptor',gene:'EGFR',info:'Autocrine/paracrine EGF stimulates TRPM6 trafficking and activity.'}),
+  ],
+  para:[],
+  mods:[
+    {id:'thiazide',label:'Thiazide',kind:'drug',block:['ncc'],boost:['ncx','trpv5'],desc:'Blocks NCC → modest natriuresis (≈ 5%), the reason thiazides are mild but sustained antihypertensives. Cell Na⁺ falls → NCX extrudes more Ca²⁺ (plus enhanced proximal reabsorption from volume contraction) → HYPOcalciuria (used for calcium stones and osteoporosis). Adverse: hypokalaemia, metabolic alkalosis, hyponatraemia (impaired dilution), hyperuricaemia, hyperglycaemia, hyperlipidaemia, hypercalcaemia ("hyperGLUC").'},
+    {id:'gitelman',label:'Gitelman syndrome',kind:'disease',block:['ncc'],slow:['trpm6'],boost:['ncx','trpv5'],desc:'Inherited NCC loss (lifelong thiazide): hypokalaemic metabolic alkalosis, HYPOcalciuria, HYPOmagnesaemia (TRPM6 downregulated), normal-low BP, high renin/aldosterone. Presents in adolescence/adulthood with cramps and fatigue. Contrast Bartter: hypercalciuria.'},
+    {id:'gordon',label:'Gordon syndrome (FHHt)',kind:'disease',boost:['ncc'],desc:'WNK1/WNK4/KLHL3/CUL3 mutations over-activate NCC → salt retention, hypertension, hyperkalaemia, hyperchloraemic acidosis with suppressed renin. Exquisitely thiazide-sensitive – the mirror image of Gitelman.'},
+    {id:'pth',label:'PTH',kind:'hormone',boost:['trpv5','ncx','pmca'],desc:'PTH increases TRPV5 open probability and abundance (cAMP/PKA), driving active Ca²⁺ reabsorption.'},
+    {id:'cetux',label:'Cetuximab',kind:'drug',block:['egfr'],slow:['trpm6'],desc:'EGFR blockade removes the stimulus for TRPM6 → renal Mg²⁺ wasting in up to a third of patients.'},
+    {id:'hyperk',label:'High plasma K⁺',kind:'state',slow:['ncc'],desc:'The potassium switch: high K⁺ depolarises the DCT via Kir4.1, raising cell Cl⁻, which inhibits WNK → NCC dephosphorylates. More Na⁺ reaches ENaC downstream, which favours K⁺ secretion.'},
+  ],
+  tour:[
+    {text:'The <b>DCT</b> reabsorbs NaCl through <b>NCC</b>, the thiazide target. Fewer ions per cycle than NKCC2, but it is precisely regulated.',focus:['ncc']},
+    {text:'<b>TRPM6</b> lets Mg²⁺ in, driven by the negative voltage that <b>Kir4.1/5.1</b> provides. EGF signals keep TRPM6 working.',focus:['trpm6','kir','egfr','cnnm2']},
+    {text:'In late DCT, <b>TRPV5</b> lets Ca²⁺ in. Calbindin ferries it across, and <b>NCX1</b> and <b>PMCA1b</b> eject it to blood. PTH controls this step.',focus:['trpv5','ncx','pmca']},
+    {text:'Block NCC with a thiazide and cell Na⁺ drops, so NCX1 works harder and more Ca²⁺ is reabsorbed. That is the reason for hypocalciuria.',focus:['ncc','ncx']},
+  ]
+});
+
+defCell({
+  id:'principal', organ:'kidney', parent:'nephron', name:'Principal cell (collecting duct)', short:'Principal cell',
+  kicker:'Level 4 · Cell · Collecting duct',
+  overview:'The final regulator of Na⁺, K⁺ and water. Aldosterone sets how much Na⁺ enters through ENaC and how much K⁺ is secreted through ROMK/BK. ADH decides whether AQP2 water channels are in the apical membrane: in when you are dehydrated, out when you are over-hydrated. Na⁺ entry without an accompanying anion makes the lumen negative (up to −40 mV), which drives K⁺ secretion.',
+  chips:[['Na⁺ reabsorbed','≈ 2–5% (regulated)'],['K⁺','secreted (major site)'],['Water','0–≈ 20% with ADH'],['Lumen','≈ −10 to −40 mV'],['Hormones','aldosterone, ADH, ANP']],
+  top:{label:'Lumen · cortical collecting duct', conc:'≈ 100 mOsm/kg without ADH'},
+  bottom:{label:'Interstitium (≈ 300 cortex → 1200 papilla)', conc:''},
+  features:{brush:false, mito:4, infold:true, cilium:true},
+  reactions:[{text:'Aldosterone → MR → SGK1 → ↑ENaC, ROMK, Na⁺ pump'},{text:'11β-HSD2: cortisol → cortisone (guards MR)'},{text:'V2R → Gs → cAMP → PKA phosphorylates AQP2 (Ser256)'}],
+  transporters:[
+    T('enac','ENaC','ap','channel',[['Na','in',1]],{name:'Epithelial Na⁺ channel (α, β, γ)',gene:'SCNN1A · SCNN1B · SCNN1G',
+      info:'Highly Na⁺-selective channel that lets Na⁺ in without an anion. This electrogenic step makes the lumen negative, the main driving force for K⁺ secretion. Activated by proteolytic cleavage (furin, plasmin).',reg:'Aldosterone (via SGK1 → Nedd4-2 inhibition) increases ENaC at the membrane; ADH also increases it. ANP inhibits.',drugs:'Amiloride, triamterene (K⁺-sparing diuretics); trimethoprim and pentamidine block it too (hyperkalaemia). Lithium enters cells through ENaC.',dis:'Gain → Liddle syndrome. Loss → pseudohypoaldosteronism type 1 (salt wasting, hyperkalaemia).'}),
+    T('romk','ROMK','ap','channel',[['K','out',1]],{name:'ROMK (Kir1.1)',gene:'KCNJ1',info:'Constitutive K⁺ secretion, driven by high cell K⁺ (from the Na⁺ pump) and the lumen-negative voltage.',reg:'Aldosterone, high K⁺ diet.'}),
+    T('bk','BK','ap','channel',[['K','out',1]],{name:'Big-conductance Ca²⁺-activated K⁺ channel (maxi-K)',gene:'KCNMA1',rate:0.6,info:'Flow-activated K⁺ secretion: high tubular flow bends the primary cilium, raising cell Ca²⁺. This is why high distal flow (diuretics) increases K⁺ loss.'}),
+    T('aqp2','AQP2','ap','channel',[['H2O','in',2]],{name:'Aquaporin-2',gene:'AQP2',requires:'adh',
+      info:'Stored in intracellular vesicles. ADH binding to the V2 receptor raises cAMP, and PKA phosphorylation triggers vesicle fusion with the apical membrane. Water then flows into the cell (towards the hypertonic interstitium) and out via AQP3/4.',dis:'AQP2 mutations → congenital nephrogenic diabetes insipidus (autosomal). Lithium downregulates AQP2.'}),
+    NKA(),
+    T('aqp3','AQP3/4','bl','channel',[['H2O','out',2]],{name:'Aquaporin-3 and -4',gene:'AQP3 · AQP4',info:'Constitutive basolateral water exit. They are always present, so ADH only needs to control the apical step.'}),
+    T('kir45','Kir4.1/5.1','bl','channel',[['K','out',1]],{name:'Basolateral K⁺ channels',gene:'KCNJ10 · KCNJ16',info:'Part of the K⁺ recycled across the basolateral membrane.'}),
+    T('v2r','V2R','bl','receptor',[],{name:'Vasopressin V2 receptor (Gs-coupled)',gene:'AVPR2',info:'Binds ADH from blood → Gs → adenylyl cyclase 6 → cAMP → PKA → AQP2 insertion and increased AQP2 transcription.',drugs:'Tolvaptan, conivaptan (vaptans) antagonise it: used for SIADH and to slow ADPKD (cAMP drives cyst growth). Desmopressin is a V2-selective agonist.',dis:'AVPR2 (X-linked) → most cases of congenital nephrogenic DI.'}),
+  ],
+  para:[{id:'p_cl',sp:'Cl',dir:'abs',n:1,via:'claudin-4/8',info:'The lumen-negative voltage drives Cl⁻ reabsorption between cells. Claudin-4 and claudin-8 act as Cl⁻ pores.'}],
+  mods:[
+    {id:'adh',label:'ADH (antidiuresis)',kind:'hormone',boost:['enac'],desc:'AQP2 inserts into the apical membrane → water moves from dilute lumen to hypertonic interstitium → concentrated urine (up to 1200 mOsm/kg), urine volume as low as 0.5 L/day.'},
+    {id:'aldo',label:'Aldosterone',kind:'hormone',boost:['enac','romk','nka'],desc:'Mineralocorticoid receptor activation → SGK1 → more ENaC and ROMK at the membrane and more Na⁺ pumps. Result: Na⁺ retention, K⁺ secretion and (via α-intercalated cells) H⁺ secretion. Primary hyperaldosteronism → hypertension, hypokalaemia, metabolic alkalosis.'},
+    {id:'amiloride',label:'Amiloride',kind:'drug',block:['enac'],slow:['romk','bk'],desc:'Blocks ENaC → lumen negativity collapses → K⁺ secretion falls (K⁺-sparing). Also used for lithium-induced nephrogenic DI (stops Li⁺ entry) and Liddle syndrome.'},
+    {id:'spiro',label:'Spironolactone',kind:'drug',slow:['enac','romk','nka'],desc:'MR antagonist (also eplerenone, finerenone). Reverses aldosterone effects: natriuresis, K⁺ retention. Spironolactone is antiandrogenic (gynaecomastia). Proven mortality benefit in HFrEF.'},
+    {id:'liddle',label:'Liddle syndrome',kind:'disease',boost:['enac','romk'],desc:'β/γ-ENaC PY-motif mutations prevent Nedd4-2 from removing ENaC → constitutive Na⁺ entry. Early severe hypertension, hypokalaemia, alkalosis with LOW renin and LOW aldosterone. Responds to amiloride/triamterene, not spironolactone.'},
+    {id:'licorice',label:'Licorice / AME',kind:'disease',boost:['enac','romk'],desc:'Glycyrrhetinic acid (licorice) or HSD11B2 mutation (apparent mineralocorticoid excess) disables 11β-HSD2, letting cortisol occupy MR → aldosterone-like picture with low renin and low aldosterone.'},
+    {id:'tolvaptan',label:'Tolvaptan',kind:'drug',block:['v2r','aqp2'],desc:'V2 antagonist → AQP2 stays in vesicles even with ADH → aquaresis (water without salt). Raises Na⁺ in SIADH; slows kidney growth in ADPKD. Watch for overly rapid Na⁺ correction and liver injury.'},
+    {id:'lithium',label:'Lithium',kind:'drug',block:['aqp2'],desc:'Li⁺ enters through ENaC, inhibits GSK3β and lowers AQP2 expression → nephrogenic DI (polyuria in ≈ 20–40% of long-term users). Amiloride blocks the entry route.'},
+    {id:'ndi',label:'Nephrogenic DI (V2R)',kind:'disease',block:['v2r','aqp2'],desc:'AVPR2 (X-linked) or AQP2 mutations → the kidney ignores ADH → large volumes of dilute urine (< 200 mOsm/kg) despite high ADH. Desmopressin does not help; thiazides plus low-salt diet paradoxically reduce polyuria.'},
+  ],
+  tour:[
+    {text:'The <b>principal cell</b> is where the final decisions are made. Na⁺ enters through <b>ENaC</b>, a channel, not a cotransporter.',focus:['enac']},
+    {text:'Because Na⁺ enters alone, the lumen turns negative. That pulls K⁺ out through <b>ROMK</b> and flow-activated <b>BK</b>.',focus:['enac','romk','bk']},
+    {text:'<b>Aldosterone</b> works from inside the cell through MR and SGK1, adding more ENaC, ROMK and Na⁺ pumps. Try the aldosterone and amiloride buttons below.',focus:['enac','romk','nka']},
+    {text:'Water: <b>AQP2</b> sits in vesicles until ADH binds the <b>V2 receptor</b>. Turn on ADH to watch it insert.',focus:['aqp2','v2r']},
+    {text:'Once AQP2 is in place, water crosses into the cell and leaves via <b>AQP3/4</b>, concentrating the urine.',focus:['aqp2','aqp3']},
+  ]
+});
+
+defCell({
+  id:'aic', organ:'kidney', parent:'nephron', name:'α-Intercalated cell (type A)', short:'α-IC',
+  kicker:'Level 4 · Cell · Collecting duct',
+  overview:'Acid-secreting cell scattered among principal cells in the connecting tubule and collecting duct. Apical V-ATPase and H⁺/K⁺-ATPase pump H⁺ against a gradient of up to 1000:1 (urine pH down to ≈ 4.5). Each H⁺ secreted generates one new HCO₃⁻, which leaves basolaterally through AE1.',
+  chips:[['Secretes','H⁺ (urine pH ≥ 4.5)'],['Generates','new HCO₃⁻'],['Buffers','NH₃ → NH₄⁺, HPO₄²⁻ → H₂PO₄⁻'],['Reabsorbs','K⁺ (H⁺/K⁺-ATPase)']],
+  top:{label:'Lumen · urine acidified', conc:'pH 4.5–8'},
+  bottom:{label:'Blood side', conc:''},
+  features:{brush:false, mito:10, microplicae:true},
+  reactions:[{text:'CA II: CO₂ + H₂O → H⁺ + HCO₃⁻'},{text:'Lumen: NH₃ + H⁺ → NH₄⁺ (trapped)'}],
+  transporters:[
+    T('vatp','V-ATPase','ap','pump',[['H','out',1]],{name:'Vacuolar H⁺-ATPase (B1 and a4 subunits)',gene:'ATP6V1B1 · ATP6V0A4',info:'Electrogenic proton pump; main route of distal acid secretion. Inserted into the apical membrane from vesicles in acidosis.',reg:'Aldosterone (directly and via the lumen-negative voltage), acidosis.',dis:'Mutations → autosomal recessive distal (type 1) RTA; ATP6V1B1 cases have sensorineural deafness.'}),
+    T('hka','H⁺/K⁺-ATPase','ap','pump',[['H','out',1],['K','in',1]],{name:'Colonic/gastric-type H⁺/K⁺-ATPase',gene:'ATP12A · ATP4A',info:'Exchanges H⁺ for K⁺: secretes acid AND reabsorbs K⁺. Upregulated in hypokalaemia.'}),
+    T('rhcg','Rhcg','ap','channel',[['NH3','out',1]],{name:'Rh C glycoprotein (NH₃ channel)',gene:'RHCG',info:'NH₃ produced in the PT and recycled in the medulla diffuses into the lumen, where it is protonated to NH₄⁺ and trapped. This is the main way the kidney excretes acid (≈ 2/3 of net acid excretion).'}),
+    T('ae1','AE1 (kAE1)','bl','carrier',[['Cl','in',1],['HCO3','out',1]],{name:'Kidney anion exchanger 1 (band 3, truncated kidney isoform)',gene:'SLC4A1',info:'Returns the newly generated HCO₃⁻ to blood in exchange for Cl⁻.',dis:'SLC4A1 mutations → autosomal dominant dRTA (also hereditary spherocytosis / Southeast Asian ovalocytosis from the erythroid isoform).'}),
+    T('clckb','ClC-Kb','bl','channel',[['Cl','out',1]],{name:'ClC-Kb + barttin',gene:'CLCNKB',info:'Recycles Cl⁻ that entered through AE1.'}),
+    T('rhbg','Rhbg','bl','channel',[['NH3','in',1]],{name:'Rh B glycoprotein',gene:'RHBG',info:'Basolateral NH₃ uptake from the medullary interstitium.'}),
+    T('kbl','K⁺ channel','bl','channel',[['K','out',1]],{name:'Basolateral K⁺ channel',gene:'KCNJ',info:'Exit of K⁺ reabsorbed by H⁺/K⁺-ATPase.'}),
+  ],
+  para:[],
+  mods:[
+    {id:'acidosis',label:'Metabolic acidosis',kind:'state',boost:['vatp','ae1','rhcg'],desc:'Acidosis inserts more V-ATPase and increases NH₃ transport → urine pH falls below 5.5, ammonium excretion rises several-fold, generating new HCO₃⁻.'},
+    {id:'aldo',label:'Aldosterone',kind:'hormone',boost:['vatp'],desc:'Directly stimulates V-ATPase and, via ENaC in neighbouring principal cells, creates lumen negativity that favours H⁺ secretion. Hyperaldosteronism → metabolic alkalosis; hypoaldosteronism → type 4 RTA.'},
+    {id:'hypok',label:'Hypokalaemia',kind:'state',boost:['hka'],desc:'Upregulates H⁺/K⁺-ATPase to conserve K⁺, at the cost of more H⁺ secretion (contributes to hypokalaemic alkalosis).'},
+    {id:'drta',label:'Distal RTA (type 1)',kind:'disease',block:['vatp','ae1'],desc:'Cannot acidify urine below pH 5.5 despite acidosis: non-anion-gap metabolic acidosis, hypokalaemia, hypercalciuria, hypocitraturia → calcium-phosphate stones, nephrocalcinosis and rickets. Causes: SLC4A1, ATP6V1B1/ATP6V0A4 mutations, Sjögren syndrome, amphotericin B (H⁺ back-leak). Treat with alkali (citrate).'},
+  ],
+  tour:[
+    {text:'The <b>α-intercalated cell</b> secretes acid. <b>V-ATPase</b> pumps H⁺ straight into urine using ATP.',focus:['vatp']},
+    {text:'<b>H⁺/K⁺-ATPase</b> also secretes H⁺ while reclaiming K⁺.',focus:['hka']},
+    {text:'Each H⁺ made by CA II leaves an HCO₃⁻ behind, which <b>AE1</b> sends to blood. These are new bicarbonate ions.',focus:['ae1','clckb']},
+    {text:'Free H⁺ would drop urine pH too far, so it is buffered. NH₃ arriving via <b>Rhbg/Rhcg</b> captures it as NH₄⁺.',focus:['rhcg','rhbg']},
+  ]
+});
+
+defCell({
+  id:'bic', organ:'kidney', parent:'nephron', name:'β-Intercalated cell (type B)', short:'β-IC',
+  kicker:'Level 4 · Cell · Collecting duct',
+  overview:'The mirror image of the α-cell: V-ATPase on the basolateral side and the Cl⁻/HCO₃⁻ exchanger pendrin on the apical side, so it secretes HCO₃⁻ into urine. Together with NDCBE it also performs thiazide-sensitive, electroneutral NaCl reabsorption in the cortical collecting duct.',
+  chips:[['Secretes','HCO₃⁻'],['Reabsorbs','Cl⁻ (and NaCl via NDCBE)'],['Location','cortical CD, CNT'],['Upregulated by','alkalosis, Ang II, aldosterone']],
+  top:{label:'Lumen · cortical collecting duct', conc:''},
+  bottom:{label:'Blood side', conc:''},
+  features:{brush:false, mito:10},
+  reactions:[{text:'CA II: CO₂ + H₂O → H⁺ + HCO₃⁻'}],
+  transporters:[
+    T('pendrin','Pendrin','ap','carrier',[['Cl','in',1],['HCO3','out',1]],{name:'Pendrin (Cl⁻/HCO₃⁻ exchanger)',gene:'SLC26A4',info:'Secretes HCO₃⁻ into urine while reabsorbing Cl⁻. Essential in metabolic alkalosis.',reg:'Upregulated by Ang II, aldosterone and alkalosis; downregulated by high Cl⁻ intake.',dis:'Pendred syndrome: sensorineural deafness with enlarged vestibular aqueduct, goitre (thyroid pendrin), and inability to excrete an alkali load.'}),
+    T('ndcbe','NDCBE','ap','carrier',[['Na','in',1],['HCO3','in',2],['Cl','out',1]],{name:'Na⁺-driven Cl⁻/HCO₃⁻ exchanger',gene:'SLC4A8',info:'Works in parallel with pendrin: two pendrin cycles + one NDCBE cycle = net electroneutral NaCl reabsorption that is thiazide-sensitive but independent of NCC.'}),
+    T('vatpb','V-ATPase','bl','pump',[['H','out',1]],{name:'Vacuolar H⁺-ATPase (basolateral)',gene:'ATP6V1B1',info:'Ejects H⁺ to blood, the counterpart of HCO₃⁻ secretion.'}),
+    T('ae4','AE4','bl','carrier',[['Na','out',1],['HCO3','out',1]],{name:'Anion exchanger 4',gene:'SLC4A9',info:'Basolateral exit of Na⁺ (with HCO₃⁻) for NDCBE-driven NaCl absorption.'}),
+    T('clckb','ClC-Kb','bl','channel',[['Cl','out',1]],{name:'ClC-Kb + barttin',gene:'CLCNKB',info:'Cl⁻ exit.'}),
+  ],
+  para:[],
+  mods:[
+    {id:'alk',label:'Metabolic alkalosis',kind:'state',boost:['pendrin','vatpb'],desc:'More pendrin → HCO₃⁻ excreted. Correcting alkalosis requires Cl⁻ in the lumen to exchange, which is why "chloride-responsive" alkalosis (vomiting, diuretics) needs NaCl to correct.'},
+    {id:'pendred',label:'Pendred syndrome',kind:'disease',block:['pendrin'],desc:'SLC26A4 loss: deafness and goitre. Renal phenotype is subtle at baseline but alkalosis develops when given loop/thiazide diuretics or alkali.'},
+  ],
+  tour:[{text:'The <b>β-intercalated cell</b> flips the α-cell. <b>Pendrin</b> on top secretes HCO₃⁻; <b>V-ATPase</b> on the bottom sends H⁺ to blood.',focus:['pendrin','vatpb']},{text:'With <b>NDCBE</b>, pendrin also reabsorbs NaCl electroneutrally, a second thiazide-sensitive pathway.',focus:['ndcbe','ae4']}]
+});
+
+defCell({
+  id:'imcd', organ:'kidney', parent:'nephron', name:'Inner medullary collecting duct', short:'IMCD cell',
+  kicker:'Level 4 · Cell · Papilla',
+  overview:'Last tubular epithelium before the renal papilla. It is where urea recycling happens: ADH opens UT-A1/UT-A3, so urea leaves the duct and builds up in the inner medulla. Urea supplies ≈ half of the 1200 mOsm/kg papillary osmolality. ANP acts here to promote natriuresis.',
+  chips:[['Urea','reabsorbed (ADH)'],['Water','ADH-dependent'],['Interstitium','up to 1200 mOsm/kg'],['ANP','closes CNG channels']],
+  top:{label:'Lumen · final urine forming', conc:''},
+  bottom:{label:'Inner medullary interstitium', conc:'NaCl ≈ 600 + urea ≈ 600 mOsm/kg'},
+  features:{brush:false, mito:3, tall:true},
+  reactions:[{text:'V2R → cAMP → PKA phosphorylates UT-A1 and AQP2'}],
+  transporters:[
+    T('uta1','UT-A1','ap','channel',[['Urea','in',1]],{name:'Urea transporter A1',gene:'SLC14A2',info:'Facilitated urea transport. Without ADH, urea stays in the lumen; with ADH, urea (already concentrated by upstream water removal) floods into the medulla.',reg:'ADH (PKA phosphorylation, membrane accumulation).'}),
+    T('aqp2','AQP2','ap','channel',[['H2O','in',2]],{name:'Aquaporin-2',gene:'AQP2',requires:'adh',info:'ADH-inserted water channel.'}),
+    T('cng','CNG channel','ap','channel',[['Na','in',1]],{name:'Cyclic nucleotide–gated cation channel / ENaC',gene:'CNGA1 · SCNN1',info:'Na⁺ entry in the IMCD. ANP → NPR-A → cGMP closes it → natriuresis.'}),
+    NKA(),
+    T('uta3','UT-A3','bl','channel',[['Urea','out',1]],{name:'Urea transporter A3',gene:'SLC14A2',info:'Basolateral urea exit into the interstitium.'}),
+    T('aqp3','AQP3/4','bl','channel',[['H2O','out',2]],{name:'Aquaporin-3 and -4',gene:'AQP3 · AQP4',info:'Water exit.'}),
+    T('npra','NPR-A','bl','receptor',[],{name:'Natriuretic peptide receptor A (guanylyl cyclase)',gene:'NPR1',info:'Binds ANP/BNP → cGMP. Sacubitril (neprilysin inhibitor) raises natriuretic peptide levels.'}),
+  ],
+  para:[],
+  mods:[
+    {id:'adh',label:'ADH',kind:'hormone',boost:['uta1','uta3'],desc:'AQP2 inserted plus UT-A1/A3 activated → water and urea both leave the IMCD. Urea accumulates in the inner medulla, which draws even more water out. Maximal urine ≈ 1200 mOsm/kg.'},
+    {id:'anp',label:'ANP',kind:'hormone',block:['cng'],desc:'Atrial stretch → ANP → cGMP closes CNG/ENaC channels and opposes ADH → natriuresis and diuresis. ANP also dilates the afferent and constricts the efferent arteriole (↑GFR) and inhibits renin.'},
+  ],
+  tour:[{text:'In the papilla, <b>UT-A1</b> and <b>UT-A3</b> release urea into the medulla, but only when ADH is present.',focus:['uta1','uta3']},{text:'That urea adds roughly half of the inner-medullary osmolality, which then pulls water through <b>AQP2</b>.',focus:['aqp2','aqp3']}]
+});
