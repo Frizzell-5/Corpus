@@ -12,6 +12,7 @@
   --ok:#1f8a5b; --warn:#b7791f; --bad:#c73a3a;
   --cyto:#fbe7ee; --cyto-2:#f6d6e1; --mem:#c23d6c; --nuc:#7b6cc7; --nuc-2:#5c4ea8; --lumen:#e3eef8; --interst:#f3eee3; --cap:#f2c7cc; --mito:#e59a72; --mito-2:#c4724c; --tj:#3a2b72; --ink-on-fill:#151826;
   --t-pump:#d8892b; --t-carrier:#4b3b9c; --t-channel:#1f8a8a; --t-receptor:#a0458f; --t-enzyme:#5f7d2e; --t-vesicle:#8a6d3b;
+  --t-pump-d:color-mix(in srgb,var(--t-pump) 68%,black); --t-carrier-d:color-mix(in srgb,var(--t-carrier) 68%,black); --t-channel-d:color-mix(in srgb,var(--t-channel) 68%,black); --t-receptor-d:color-mix(in srgb,var(--t-receptor) 68%,black); --t-enzyme-d:color-mix(in srgb,var(--t-enzyme) 68%,black); --t-vesicle-d:color-mix(in srgb,var(--t-vesicle) 68%,black);
   --zone-c:#fbe9d6; --zone-o:#f8d9b8; --zone-i:#f3c493; --zone-im:#eaa970;
   --font-d:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --font-b:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -170,6 +171,8 @@ svg text{font-family:var(--font-b)}
 .tr:hover .gl{stroke:var(--fg);stroke-width:2.5}
 .tr.sel .gl{stroke:var(--fg);stroke-width:3}
 .tr.blocked{opacity:.38}
+.para-hit{stroke-opacity:0}
+.tr:hover .para-hit,.tr.focus .para-hit{stroke-opacity:1}
 .dim .tr:not(.focus),.dim .dimmable:not(.focus){opacity:.15}
 .dim .tr.focus .gl{stroke:var(--fg);stroke-width:3}
 .seg{cursor:pointer}
