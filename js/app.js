@@ -230,7 +230,7 @@ const Narrator = (function(){
     stop(); onSent = sentCb; onEnd = endCb; bar(true);
     const sents = Speech.sentences(html), key = Speech.keyFor(html), rec = (window.NARR || {})[key];
     if (rec){
-      audio = new Audio('audio/' + key + '.m4a');
+      audio = new Audio('audio/' + key + '.mp4');
       audio.playbackRate = 1;
       const tick = () => { if (!audio) return; const t = audio.currentTime; let k = 0; rec.t.forEach((s, j) => { if (t >= s - 0.05) k = j; }); onSent && onSent(k); raf = requestAnimationFrame(tick); };
       audio.onended = () => { cancelAnimationFrame(raf); bar(false); const f = onEnd; onEnd = null; audio = null; f && f(); };
