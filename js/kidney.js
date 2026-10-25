@@ -124,14 +124,7 @@ function mountOrgan(stage, api){
   svg.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('[data-id="zoomneph"]')) api.go('nephron'); });
   function highlight(id){ svg.querySelectorAll('.hot').forEach(g => g.style.opacity = id && g.dataset.id !== id && g.dataset.id !== 'zoomneph' && g.dataset.id !== 'cortex' && g.dataset.id !== 'capsule' ? 0.45 : 1); }
   return { destroy(){ wrap.remove(); api.tip(null); }, focus(ids){ highlight(ids && ids[0]); if (ids && ids[0] && KPARTS[ids[0]]) api.select({kicker:'Kidney · coronal section', title:KPARTS[ids[0]].t, html:`<p>${KPARTS[ids[0]].d}</p>`}); },
-    tour:[
-      {text:'This is a <b>coronal section</b> through the left kidney. The outer, granular <b>cortex</b> holds every glomerulus.',focus:['cortex']},
-      {text:'Inside are the striped <b>medullary pyramids</b>, made of parallel loops of Henle and collecting ducts. That architecture is the concentrating machine.',focus:['pyramid']},
-      {text:'Each pyramid tip, the <b>papilla</b>, drips urine into a <b>minor calyx</b>.',focus:['papilla']},
-      {text:'Minor calyces join into <b>major calyces</b>, then the <b>renal pelvis</b>, then the ureter.',focus:['major']},
-      {text:'Blood enters via the <b>renal artery</b> (≈ 20% of cardiac output) and branches into interlobar, arcuate and cortical radiate arteries, which feed the glomeruli.',focus:['artery']},
-      {text:'Tap the magnifier to zoom into one of the ≈ 1 million <b>nephrons</b>.',focus:['zoomneph']},
-    ]};
+    tour: TOURS.kidney};
 }
 
 // ========================= NEPHRON =========================
@@ -187,11 +180,11 @@ function mountNephron(stage, api){
     // osmolality axis
     const yOf = o => o <= 300 ? 230 : 230 + (o - 300) / (M.gmax - 300 || 1) * 460;
     [300, 600, 900, 1200].filter(o => o <= M.gmax + 1).forEach(o => s += `<line x1="150" x2="164" y1="${yOf(o)}" y2="${yOf(o)}" stroke="var(--fg)" opacity=".6"/><text class="lbl-m" x="168" y="${yOf(o)+4}" fill="var(--fg)">${o}</text>`);
-    s += `<text class="lbl-m" x="150" y="${yOf(M.gmax)-8}">interstitium, mOsm/kg</text>`;
+    s += `<text class="lbl-m" x="150" y="${yOf(M.gmax)-22}">interstitium, mOsm/kg</text>`;
     // arterioles + vasa recta
     s += `<path d="M470 0 C460 40 430 70 400 98" stroke="${TIS.art}" stroke-width="9" fill="none"/><text class="lbl-m" x="476" y="22">afferent arteriole</text>`;
     s += `<path d="M396 92 C400 60 420 30 430 0" stroke="#b44a72" stroke-width="6" fill="none" opacity=".9"/><text class="lbl-m" x="360" y="16" text-anchor="end">efferent arteriole</text>`;
-    s += `<path d="M290 100 L290 640 C290 668 300 668 300 640 L300 120" stroke="${TIS.art}" stroke-width="3" fill="none" opacity=".55"/><text class="lbl-m" x="296" y="690" text-anchor="middle">vasa recta</text>`;
+    s += `<path d="M290 100 L290 640 C290 668 300 668 300 640 L300 120" stroke="${TIS.art}" stroke-width="3" fill="none" opacity=".55"/><text class="lbl-m" x="306" y="660" text-anchor="start">vasa recta</text>`;
     // other collecting ducts joining
     s += `<path d="M740 120 C720 300 700 400 683 470" stroke="#923f72" stroke-width="10" fill="none" opacity=".35"/><path d="M620 140 C650 320 670 400 678 470" stroke="#923f72" stroke-width="10" fill="none" opacity=".35"/>`;
     // glomerulus
@@ -300,15 +293,7 @@ function mountNephron(stage, api){
       adh.addEventListener('input', () => { st.adh = +adh.value; o.textContent = lab(st.adh); draw(); });
       ld.addEventListener('change', () => { st.loop = ld.checked; draw(); });
     },
-    tour:[
-      {text:'A <b>juxtamedullary nephron</b>, the long-looped kind that builds the concentration gradient. Filtrate is made in the <b>glomerulus</b>.',focus:['glom']},
-      {text:'The <b>proximal tubule</b> reclaims two-thirds of the water and salt. Watch particles vanish while their colour stays at 300 mOsm/kg (isosmotic).',focus:['pct','pst']},
-      {text:'Down the <b>thin descending limb</b>, water leaves into the salty medulla and the fluid concentrates, turning red.',focus:['tdl']},
-      {text:'Coming back up, the <b>thin and thick ascending limbs</b> remove salt but no water. Fluid becomes dilute (blue) while the medulla gets saltier: the countercurrent multiplier.',focus:['tal_thin','tal']},
-      {text:'The <b>macula densa</b> tastes the NaCl and reports back to its own glomerulus.',focus:['md']},
-      {text:'<b>DCT</b> fine-tunes Na⁺, Ca²⁺ and Mg²⁺ and keeps diluting.',focus:['dct','cnt']},
-      {text:'The <b>collecting duct</b> decides. With ADH, water leaves and urine concentrates to as much as 1200. Without ADH, dilute urine pours out. Try the ADH slider.',focus:['ccd','omcd','imcd']},
-    ]
+    tour: TOURS.nephron
   };
 }
 
@@ -330,25 +315,40 @@ function mountGlom(stage, api){
   }
   function draw(){
     let s = '';
-    s += `<rect x="0" y="0" width="1000" height="${Y.endo}" fill="var(--cap)"/><text class="lbl-h" x="20" y="30">Glomerular capillary lumen</text><text class="lbl-m" x="20" y="48">plasma · albumin 40 g/L · red cells</text>`;
-    for (let i = 0; i < 4; i++) s += `<ellipse cx="${150 + i*230}" cy="${110 + (i%2)*30}" rx="46" ry="20" fill="var(--eosin)" opacity=".6"/><ellipse cx="${150 + i*230}" cy="${110 + (i%2)*30}" rx="22" ry="8" fill="var(--cap)" opacity=".7"/>`;
-    // endothelium with fenestrae
-    for (let x = 0; x < 1000; x += 50) s += `<rect class="hot" data-id="endo" x="${x+8}" y="${Y.endo}" width="34" height="14" rx="5" fill="#d9a1a8" stroke="var(--mem)"/>`;
-    s += `<text class="lbl-m" x="1000" y="${Y.endo-6}" text-anchor="end">fenestrated endothelium (70–100 nm pores, negatively charged glycocalyx)</text>`;
-    // GBM
-    s += `<g class="hot" data-id="gbm"><rect x="0" y="${Y.endo+16}" width="1000" height="8" fill="#cfc4ea"/><rect x="0" y="${Y.endo+24}" width="1000" height="14" fill="#9d8fd6"/><rect x="0" y="${Y.endo+38}" width="1000" height="8" fill="#cfc4ea"/></g>`;
-    s += `<text class="lbl-m" x="20" y="${Y.endo-6}">basement membrane: lamina rara interna · densa · externa</text>`;
-    // podocyte foot processes
-    for (let x = 0; x < 1000; x += 28) s += `<path class="hot" data-id="pod" d="M${x+3} ${Y.gbm+22} q0 -8 6 -8 h10 q6 0 6 8 v18 h-22z" fill="${(x/28)%2 ? '#e7b7c8' : '#d58fab'}" stroke="var(--mem)" stroke-width="1"/><line class="hot" data-id="slit" x1="${x+27}" y1="${Y.gbm+24}" x2="${x+31}" y2="${Y.gbm+24}" stroke="var(--hema)" stroke-width="3"/>`;
-    s += `<g class="hot" data-id="podbody"><path d="M120 ${Y.pod+20} q80 -10 150 10 q60 30 140 0 q40 -14 90 6 l0 60 q-200 30 -380 0z" fill="#e7b7c8" stroke="var(--mem)" stroke-width="2"/><ellipse cx="270" cy="${Y.pod+58}" rx="40" ry="18" fill="var(--nuc)" opacity=".8"/>
-      <path d="M640 ${Y.pod+20} q80 -10 150 10 q60 30 140 0 l0 60 q-170 30 -290 0z" fill="#d58fab" stroke="var(--mem)" stroke-width="2"/><ellipse cx="790" cy="${Y.pod+58}" rx="36" ry="16" fill="var(--nuc)" opacity=".8"/></g>`;
-    s += `<text class="lbl-m" x="12" y="${Y.pod+14}">podocyte foot processes · slit diaphragm (nephrin, podocin) ≈ 40 nm</text>`;
-    s += `<rect x="0" y="${Y.bs+60}" width="1000" height="${640-Y.bs-60}" fill="var(--lumen)"/><text class="lbl-h" x="20" y="${Y.bs+92}">Bowman’s space → proximal tubule</text><text class="lbl-m" x="20" y="${Y.bs+110}">ultrafiltrate: like plasma but almost protein-free</text>`;
+    s += `<defs>${FX.commonDefs()}<linearGradient id="gCapL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="color-mix(in srgb, var(--cap) 70%, var(--bg))"/><stop offset="1" stop-color="var(--cap)"/></linearGradient>
+      <linearGradient id="gBS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="color-mix(in srgb, var(--lumen) 70%, var(--hema-soft))"/><stop offset="1" stop-color="var(--lumen)"/></linearGradient>
+      <linearGradient id="gGBM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d0f2"/><stop offset=".3" stop-color="#a596dc"/><stop offset=".7" stop-color="#8f7fd0"/><stop offset="1" stop-color="#d9d0f2"/></linearGradient>
+      <radialGradient id="gPod" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#f3cadb"/><stop offset="1" stop-color="#d18aa8"/></radialGradient></defs>`;
+    s += `<rect x="0" y="0" width="1000" height="${Y.endo}" fill="url(#gCapL)"/><text class="lbl-h" x="20" y="30">Blood: inside a glomerular capillary</text><text class="lbl-m" x="20" y="48">plasma · albumin 40 g/L · red cells</text>`;
+    [[160,110],[420,140],[690,105],[900,150]].forEach(([x, y]) => s += FX.rbc(x, y, 44, 20));
+    // 1 · endothelium: thin continuous cytoplasm with open fenestrae, glycocalyx fuzz on top
+    let en = `<rect x="0" y="${Y.endo}" width="1000" height="13" fill="#e2aab4"/>`;
+    for (let x = 18; x < 1000; x += 44) en += `<rect x="${x}" y="${Y.endo - 1}" width="11" height="15" rx="4" fill="url(#gCapL)"/>`;
+    for (let x = 4; x < 1000; x += 7) en += `<line x1="${x}" y1="${Y.endo}" x2="${x + 1}" y2="${Y.endo - 5}" stroke="#c4859a" stroke-width="1"/>`;
+    en += `<path d="M600 ${Y.endo + 1} q40 -26 90 -4 q30 10 50 4 v12 h-140z" fill="#e2aab4"/><ellipse cx="670" cy="${Y.endo - 6}" rx="34" ry="9" fill="var(--nuc)" opacity=".85"/>`;
+    s += `<g class="hot" data-id="endo">${en}</g>`;
+    // 2 · glomerular basement membrane: lamina rara interna, densa, externa
+    let gb = `<rect x="0" y="${Y.endo + 14}" width="1000" height="32" fill="url(#gGBM)"/>`;
+    for (let i = 0; i < 70; i++){ const x = Math.random() * 1000, y = Y.endo + 22 + Math.random() * 16; gb += `<path d="M${x.toFixed(0)} ${y.toFixed(0)} q8 ${(Math.random() * 6 - 3).toFixed(1)} 18 0" stroke="#7565b8" stroke-width="1" fill="none" opacity=".6"/>`; }
+    s += `<g class="hot" data-id="gbm">${gb}</g>`;
+    s += `<rect x="0" y="${Y.gbm + 20}" width="1000" height="${640 - Y.gbm - 20}" fill="url(#gBS)"/>`;
+    // 3 · podocyte foot processes with slit diaphragms, cell bodies and primary processes below
+    let fp = '';
+    for (let x = 0; x < 1000; x += 28) fp += `<path class="hot" data-id="pod" d="M${x + 3} ${Y.gbm + 22} q0 -2 3 -2 h16 q3 0 3 2 v16 q-11 8 -22 0z" fill="url(#gPod)" stroke="color-mix(in srgb, var(--mem) 70%, black)" stroke-width="1"/><line class="hot" data-id="slit" x1="${x + 25}" y1="${Y.gbm + 24}" x2="${x + 31}" y2="${Y.gbm + 24}" stroke="var(--hema)" stroke-width="2.5"/>`;
+    s += fp;
+    s += `<g class="hot" data-id="podbody"><path d="M70 ${Y.pod + 18} C120 ${Y.pod + 4} 170 ${Y.pod + 30} 200 ${Y.pod + 22} C240 ${Y.pod + 10} 300 ${Y.pod + 20} 330 ${Y.pod + 30} C360 ${Y.pod + 70} 300 ${Y.pod + 96} 220 ${Y.pod + 92} C140 ${Y.pod + 90} 80 ${Y.pod + 70} 70 ${Y.pod + 18}Z" fill="url(#gPod)" stroke="var(--mem)" stroke-width="2"/><ellipse cx="215" cy="${Y.pod + 60}" rx="42" ry="20" fill="var(--nuc)" opacity=".85"/>
+      <path d="M690 ${Y.pod + 22} C740 ${Y.pod + 8} 800 ${Y.pod + 26} 850 ${Y.pod + 18} C900 ${Y.pod + 12} 940 ${Y.pod + 30} 940 ${Y.pod + 54} C930 ${Y.pod + 90} 860 ${Y.pod + 96} 790 ${Y.pod + 90} C730 ${Y.pod + 84} 680 ${Y.pod + 60} 690 ${Y.pod + 22}Z" fill="url(#gPod)" stroke="var(--mem)" stroke-width="2"/><ellipse cx="815" cy="${Y.pod + 58}" rx="38" ry="18" fill="var(--nuc)" opacity=".85"/></g>`;
+    s += `<text class="lbl-h" x="20" y="${Y.bs + 92}">Bowman’s space: filtrate on its way to the proximal tubule</text><text class="lbl-m" x="20" y="${Y.bs + 110}">ultrafiltrate: like plasma but almost protein-free</text>`;
+    s += `<path d="M40 ${Y.bs + 200} C200 ${Y.bs + 200} 360 ${Y.bs + 210} 560 ${Y.bs + 230}" stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#ahbs)"/><text class="lbl-m" x="40" y="${Y.bs + 190}">to the proximal tubule</text>`;
+    // numbered layer tags on the right edge
+    const tag = (n, y, t) => `<g pointer-events="none"><circle cx="${1000 - 214}" cy="${y}" r="10" fill="var(--hema)"/><text x="${1000 - 214}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--panel)">${n}</text><rect x="${1000 - 200}" y="${y - 11}" width="196" height="22" rx="11" fill="var(--panel)" stroke="var(--line)"/><text x="${1000 - 192}" y="${y + 4}" font-size="12" font-weight="700" fill="var(--fg)">${t}</text></g>`;
+    s += tag(1, Y.endo + 6, 'Fenestrated endothelium') + tag(2, Y.endo + 30, 'Basement membrane') + tag(3, Y.gbm + 32, 'Podocyte foot processes');
+    s += `<text class="lbl-m" x="20" y="${Y.endo - 8}">three layers in series: water and small solutes pass, albumin and cells do not</text>`;
     // force arrows panel
     const C = calc();
     const ax = 640, ay = 470;
     const arr = (x, y, len, up, col, lab, val) => `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + (up?-1:1)*len}" stroke="${col}" stroke-width="10" marker-end="url(#ah${col.replace(/\W/g,'')})"/><text class="lbl" x="${x+12}" y="${y + (up?-1:1)*len/2 + 4}">${lab} <tspan font-family="var(--font-m)" font-weight="700">${val}</tspan></text>`;
-    s += `<defs>${['#d83a3a','#3b62c9'].map(c => `<marker id="ah${c.replace(/\W/g,'')}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="${c}"/></marker>`).join('')}</defs>`;
+    s += `<defs><marker id="ahbs" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--muted)"/></marker>${['#d83a3a','#3b62c9'].map(c => `<marker id="ah${c.replace(/\W/g,'')}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="${c}"/></marker>`).join('')}</defs>`;
     s += `<rect x="${ax-20}" y="${ay-90}" width="380" height="${640-ay+80}" rx="12" fill="var(--panel)" stroke="var(--line)" opacity=".95"/>`;
     s += `<text class="lbl" x="${ax}" y="${ay-64}" font-weight="700">Starling forces (mmHg)</text>`;
     s += arr(ax+10, ay-40, Math.max(12, C.pgc*1.2), false, '#d83a3a', 'P<tspan font-size="9" dy="3">GC</tspan><tspan dy="-3"> out</tspan>', C.pgc.toFixed(0));
@@ -425,13 +425,7 @@ function mountGlom(stage, api){
       ro = C => gro.innerHTML = `<div class="${C.gfr<90?'flag':''}"><small>GFR</small><b>${C.gfr.toFixed(0)}</b> <small>mL/min</small></div><div><small>Renal plasma flow</small><b>${C.rpf.toFixed(0)}</b> <small>mL/min</small></div><div><small>Filtration fraction</small><b>${(C.ff*100).toFixed(0)}%</b></div><div><small>Glomerular capillary P</small><b>${C.pgc.toFixed(0)}</b> <small>mmHg</small></div><div><small>π at efferent end</small><b>${C.piE.toFixed(0)}</b> <small>mmHg</small></div><div><small>Net filtration P</small><b>${C.nfp.toFixed(1)}</b> <small>mmHg</small></div>`;
       ro(st.C);
     },
-    tour:[
-      {text:'This is the <b>filtration barrier</b>, about 0.3 µm thick. Plasma is above and Bowman’s space below.',focus:[]},
-      {text:'Layer one: the <b>fenestrated endothelium</b>. Its pores stop cells but not proteins.',focus:['endo']},
-      {text:'Layer two: the <b>basement membrane</b> of type IV collagen, a size and charge filter. Alport syndrome and Goodpasture disease attack it.',focus:['gbm']},
-      {text:'Layer three: <b>podocyte foot processes</b> joined by the nephrin <b>slit diaphragm</b>. Watch albumin bounce back while water, Na⁺ and glucose pass.',focus:['slit']},
-      {text:'Filtration is driven by <b>Starling forces</b>. Try the presets below to see how Ang II, NSAIDs and ACE inhibitors change GFR by squeezing different arterioles.',focus:[]},
-    ]
+    tour: TOURS.glomerulus
   };
 }
 

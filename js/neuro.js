@@ -136,13 +136,7 @@ function mountNeuron(stage, api){
       const nro = el.querySelector('#nro');
       let f = 0; vr = () => { if (f++ % 6) return; const d = st.lastI || {INa:0, IK:0}; nro.innerHTML = `<div><small>Membrane potential</small><b>${st.V.toFixed(1)}</b> <small>mV</small></div><div><small>Na⁺ open probability (m³h)</small><b>${(Math.pow(st.m,3)*st.h).toFixed(3)}</b></div><div><small>I<sub>Na</sub></small><b>${d.INa.toFixed(0)}</b> <small>µA/cm²</small></div><div><small>I<sub>K</sub></small><b>${d.IK.toFixed(0)}</b> <small>µA/cm²</small></div><div><small>E<sub>K</sub></small><b>${ek().toFixed(0)}</b> <small>mV</small></div><div><small>h (available Na⁺ channels)</small><b>${st.h.toFixed(2)}</b></div>`; };
     },
-    tour:[
-      {text:'A patch of <b>axon membrane</b> with voltage-gated Na⁺ (Nav) and K⁺ (Kv) channels. This is a real Hodgkin–Huxley simulation running live.',focus:['mode:single']},
-      {text:'A stimulus pushes Vm past threshold. Na⁺ <b>m gates</b> snap open, Na⁺ rushes in, and Vm overshoots toward E_Na.',focus:['nav']},
-      {text:'About a millisecond later the <b>h gates</b> inactivate Na⁺ channels and the slower <b>n gates</b> open K⁺ channels, so the cell repolarises and undershoots toward E_K.',focus:['kv']},
-      {text:'Fire a second pulse too soon and nothing happens: h has not recovered. That is the <b>refractory period</b>. Use the paired-pulse interval slider to find it.',focus:['mode:pair']},
-      {text:'Now try the drugs: <b>tetrodotoxin</b> abolishes spikes, <b>TEA</b> broadens them, and raising extracellular K⁺ depolarises the cell until Na⁺ channels inactivate.',focus:['leak']},
-    ]
+    tour: TOURS.neuron
   };
   var syncCtl;
 }

@@ -30,7 +30,7 @@ function mountLung(stage, api){
   const pt = (deg, r) => [AC[0] + r*Math.cos(deg*Math.PI/180), AC[1] + r*Math.sin(deg*Math.PI/180)];
   const INFO = {
     t1:['Type I pneumocyte','Covers ≈ 95% of the alveolar surface while making up only ≈ 40% of alveolar cells. Cytoplasm only ≈ 0.1–0.2 µm thick, fused with the capillary endothelium through a shared basement membrane: the blood–gas barrier.'],
-    t2:['Type II pneumocyte','Cuboidal cells with lamellar bodies that secrete surfactant (dipalmitoylphosphatidylcholine + SP-A–D), lowering surface tension so small alveoli do not collapse (Laplace: P = 2T/r). They are also the stem cells that regenerate type I cells. Surfactant deficiency → neonatal respiratory distress syndrome (prevent with antenatal steroids).','cell:airway'],
+    t2:['Type II pneumocyte','Cuboidal cells with lamellar bodies that secrete surfactant (dipalmitoylphosphatidylcholine + SP-A–D), lowering surface tension so small alveoli do not collapse (Laplace: P = 2T/r). They are also the stem cells that regenerate type I cells. Surfactant deficiency → neonatal respiratory distress syndrome (prevent with antenatal steroids).'],
     mac:['Alveolar macrophage','Dust cell that patrols the air space; recycles surfactant (via GM-CSF signalling – defective in pulmonary alveolar proteinosis). "Heart failure cells" are macrophages full of haemosiderin.'],
     cap:['Pulmonary capillary','Red cells spend ≈ 0.75 s here at rest; PO₂ equilibrates within the first ≈ 0.25 s, leaving a large safety margin (perfusion-limited O₂ transfer). In exercise transit time drops to ≈ 0.25 s.'],
     air:['Alveolar gas','Alveolar gas equation: PAO₂ = FiO₂ × (Patm − 47) − PaCO₂/0.8. At sea level breathing air: 0.21 × 713 − 40/0.8 ≈ 100 mmHg.'],
@@ -121,7 +121,7 @@ function mountLung(stage, api){
         <div class="moddesc" id="lscd"></div>
         <h3>Variables</h3>${defs.map(([k,l,mn,mx,step]) => `<div class="slider"><label for="l_${k}">${l}</label><output id="l_${k}O">${fmt(k, st.p[k])}</output><input id="l_${k}" type="range" min="${mn}" max="${mx}" step="${step}" value="${st.p[k]}"></div>`).join('')}
         <h3>Output</h3><div class="readout" id="lro"></div>
-        <h3>Zoom deeper</h3><button class="btn ghost" data-go="cell:airway">Airway epithelial cell (CFTR, ENaC) →</button>`;
+        <h3>Zoom out</h3><button class="btn ghost" data-go="st:acinus">← Pulmonary acinus</button>`;
       const sync = () => defs.forEach(([k]) => { el.querySelector('#l_'+k).value = st.p[k]; el.querySelector('#l_'+k+'O').textContent = fmt(k, st.p[k]); });
       defs.forEach(([k]) => el.querySelector('#l_'+k).addEventListener('input', e => { st.p[k] = +e.target.value; el.querySelector('#l_'+k+'O').textContent = fmt(k, st.p[k]); drawStatic(); }));
       const base = {alt:0, fio2:0.21, paco2:40, ph:7.4, temp:37, bpg:5, diff:1, co:1, cohb:0, hbf:false, hb:15};
@@ -138,13 +138,7 @@ function mountLung(stage, api){
       ro = () => lro.innerHTML = `<div><small>Alveolar PO₂</small><b>${C.pao2.toFixed(0)}</b> <small>mmHg</small></div><div class="${C.pa<60?'flag':''}"><small>Arterial PO₂</small><b>${C.pa.toFixed(0)}</b> <small>mmHg</small></div><div class="${C.sa<0.9?'flag':''}"><small>True SaO₂</small><b>${(C.sa*100).toFixed(0)}%</b></div><div><small>P50</small><b>${C.p50.toFixed(1)}</b> <small>mmHg</small></div><div class="${C.cao2<15?'flag':''}"><small>O₂ content</small><b>${C.cao2.toFixed(1)}</b> <small>mL/dL</small></div><div><small>O₂ delivery</small><b>${C.do2.toFixed(0)}</b> <small>mL/min</small></div>`;
       ro();
     },
-    tour:[
-      {text:'One <b>alveolus</b>, ≈ 0.2 mm across, wrapped in a pulmonary capillary. Blood arrives blue (PO₂ 40) and leaves red.',focus:['air']},
-      {text:'O₂ crosses the <b>type I cell</b>, basement membrane and endothelium, only ≈ 0.3 µm in total. CO₂ moves the other way.',focus:['t1']},
-      {text:'<b>Type II cells</b> secrete surfactant, which keeps small alveoli from collapsing.',focus:['t2']},
-      {text:'The bottom graph shows equilibrium is reached in ≈ 0.25 s of a 0.75 s transit. Try <b>Fibrosis + exercise</b> to see that reserve run out.',focus:['cap']},
-      {text:'The top graph is the <b>oxyhaemoglobin curve</b>. Its sigmoid shape comes from cooperative binding. Try fever, Everest, CO poisoning and fetal Hb.',focus:[]},
-    ]
+    tour: TOURS.lung
   };
 }
 window.LungViews = { mountLung };

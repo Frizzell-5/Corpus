@@ -74,6 +74,8 @@ function mount(host, def, ctx){
   const used = new Set(); def.transporters.forEach(t => t.flux.forEach(f => used.add(f[0]))); (def.para||[]).forEach(p => used.add(p.sp));
   leg.innerHTML = [...used].map(k => `<span><i style="background:${SP[k].c}"></i>${esc(SP[k].l.split(' (')[0])}</span>`).join('') +
     `<span style="margin-left:6px"><i class="g" style="background:var(--tj)"></i>tight junction</span><span><i class="g" style="background:var(--t-pump)"></i>pump</span><span><i class="g" style="background:var(--t-carrier)"></i>carrier</span><span><i class="g" style="background:var(--t-channel)"></i>channel</span><span><i class="g" style="background:var(--t-receptor)"></i>receptor</span>`;
+  leg.insertAdjacentHTML('afterbegin', `<button type="button" class="legbtn" aria-expanded="false">Colour key ▸</button>`);
+  leg.querySelector('.legbtn').onclick = e => { const o = leg.classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', o); e.currentTarget.textContent = o ? 'Colour key ▾' : 'Colour key ▸'; };
   if (def.cycle) leg.style.bottom = '132px';
   wrap.appendChild(leg);
   let filt = null;
@@ -139,9 +141,8 @@ function mount(host, def, ctx){
     s += `<text class="lbl-h" x="20" y="28">${esc(def.top.label)}</text>`;
     if (def.top.conc) s += `<text class="lbl-m" x="20" y="46">${esc(def.top.conc)}</text>`;
     if (!single){
-      const bx = f.sr ? CX0 + 16 : 20, by = f.sr ? H - 40 : BL + 48;
-      s += `<text class="lbl-h" x="${bx}" y="${by}">${esc(def.bottom.label)}</text>`;
-      if (def.bottom.conc) s += `<text class="lbl-m" x="${bx}" y="${by + 16}">${esc(def.bottom.conc)}</text>`;
+      const bx = f.sr ? CX0 + 16 : 30, by = f.sr ? H - 40 : H - 72;
+      s += `<text class="lbl-h" x="${bx}" y="${by}">${esc(def.bottom.label)}${def.bottom.conc ? `<tspan class="lbl-m" dx="12">${esc(def.bottom.conc)}</tspan>` : ''}</text>`;
     }
     // cells: lipid bilayer drawn as a thick membrane with a pale hydrophobic core
     const cellRect = (x0, x1, main) => { const a = `x="${x0}" y="${cellTop}" width="${x1-x0}" height="${cellBot-cellTop}" rx="18"`;

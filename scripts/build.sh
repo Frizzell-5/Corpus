@@ -5,14 +5,14 @@ cd "$(dirname "$0")/.."
 VER=$(cat VERSION)
 rm -rf dist && mkdir -p dist/download
 python3 scripts/make_app.py atlas.html dist/app.html --online
-cp -R js vendor icons assets dist/
+cp -R js vendor icons assets audio dist/
 cp manifest.webmanifest dist/
 sed "s/__VERSION__/$VER/g" index.html > dist/index.html
 sed "s/__VERSION__/$VER/" sw.js > dist/sw.js
 
 TMP=$(mktemp -d); STAGE="$TMP/Corpus"; mkdir -p "$STAGE"
 python3 scripts/make_app.py atlas.html "$STAGE/Corpus.html" --offline
-cp -R js vendor icons "$STAGE/"
+cp -R js vendor icons audio "$STAGE/"
 sed "s/__VERSION__/$VER/" scripts/README-offline.txt > "$STAGE/README.txt"
 (cd "$TMP" && zip -qr "Corpus-$VER.zip" Corpus)
 cp "$TMP/Corpus-$VER.zip" dist/download/

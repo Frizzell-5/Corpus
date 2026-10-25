@@ -43,22 +43,26 @@ function mountHeart(stage, api){
   const ey = v => (E.y0 + E.y1) / 2 + 12 - v * 50;
 
   const PARTS = {
-    sa:['Sinoatrial node','Pacemaker at the junction of the SVC and right atrium, supplied by the SA nodal artery (from the RCA in ≈ 60%). Fires at ≈ 60–100/min.','cell:sanode'],
-    av:['Atrioventricular node','In the triangle of Koch. Slow Ca²⁺-dependent conduction delays the impulse ≈ 100 ms (the PR segment) so the ventricles fill before they contract. It also protects the ventricles from fast atrial rhythms.','cell:sanode'],
+    sa:['Sinoatrial node','Pacemaker at the junction of the SVC and right atrium, supplied by the SA nodal artery (from the RCA in ≈ 60%). Fires at ≈ 60–100/min.','st:heartwall'],
+    av:['Atrioventricular node','In the triangle of Koch. Slow Ca²⁺-dependent conduction delays the impulse ≈ 100 ms (the PR segment) so the ventricles fill before they contract. It also protects the ventricles from fast atrial rhythms.','st:heartwall'],
     his:['Bundle of His & bundle branches','The only electrical connection through the fibrous skeleton. Right and left bundle branches (left splits into anterior and posterior fascicles) run down the septum.'],
-    purk:['Purkinje fibres','Fastest conduction in the heart (2–4 m/s), spreading activation from endocardium to epicardium, apex to base.','cell:myocyte'],
-    lv:['Left ventricle','Thick wall (≈ 10 mm) pumping against systemic pressure. Watch its volume curve: end-diastolic ≈ 120 mL, end-systolic ≈ 50 mL.','cell:myocyte'],
-    rv:['Right ventricle','Thin-walled, crescent-shaped; pumps the same stroke volume against a pulmonary pressure of ≈ 25/10 mmHg.','cell:myocyte'],
+    purk:['Purkinje fibres','Fastest conduction in the heart (2–4 m/s), spreading activation from endocardium to epicardium, apex to base.','st:heartwall'],
+    lv:['Left ventricle','Thick wall (≈ 10 mm) pumping against systemic pressure. Watch its volume curve: end-diastolic ≈ 120 mL, end-systolic ≈ 50 mL.','st:heartwall'],
+    rv:['Right ventricle','Thin-walled, crescent-shaped; pumps the same stroke volume against a pulmonary pressure of ≈ 25/10 mmHg.','st:heartwall'],
     la:['Left atrium','Receives four pulmonary veins. Its pressure trace has a, c and v waves. Enlarged in mitral disease and the usual source of AF-related thrombus (appendage).'],
     ra:['Right atrium','Receives the SVC, IVC and coronary sinus. Jugular venous pulse reflects its pressure.'],
     mitral:['Mitral valve','Two leaflets with chordae tendineae and papillary muscles. Closure contributes to S1.'],
     tricuspid:['Tricuspid valve','Three leaflets; closes with S1.'],
     aortic:['Aortic valve','Three semilunar cusps. Closure makes A2 (part of S2) and the dicrotic notch on the aortic trace.'],
     pulmonic:['Pulmonary valve','Closes slightly after the aortic valve (P2), and later still on inspiration – physiological splitting of S2.'],
+    pa:['Pulmonary trunk','Carries oxygen-poor blood from the right ventricle to the lungs at low pressure (≈ 25/10 mmHg). It splits into right and left pulmonary arteries under the aortic arch.'],
+    pveins:['Pulmonary veins','Four veins bringing oxygen-rich blood from the lungs into the left atrium. Atrial fibrillation often starts from muscle sleeves around their openings, the target of catheter ablation.'],
+    vc:['Superior & inferior venae cavae','Return oxygen-poor blood from the upper and lower body to the right atrium. No valves guard their openings.'],
+    septum:['Interventricular septum','Thick muscular wall between the ventricles that carries the bundle branches. A defect here (VSD) lets blood shunt left to right.','st:heartwall'],
     aorta:['Aorta','Elastic recoil (Windkessel) keeps blood flowing in diastole. Pulse pressure = systolic − diastolic.'],
   };
   function draw(){
-    let s = `<defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--fg)"/></marker></defs>`;
+    let s = `<defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--fg)"/></marker><marker id="harr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>${FX.commonDefs()}<radialGradient id="hMyo" cx=".42" cy=".4" r=".75"><stop offset="0" stop-color="#d7676c"/><stop offset=".6" stop-color="#b44650"/><stop offset="1" stop-color="#7d2532"/></radialGradient><radialGradient id="hBlueB" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#8fa0e6"/><stop offset="1" stop-color="#4c5fb8"/></radialGradient><radialGradient id="hRedB" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#f07b80"/><stop offset="1" stop-color="#b8323d"/></radialGradient></defs>`;
     s += `<g id="hs"></g>`;
     // Wiggers static frame
     s += `<rect x="${X0}" y="${P.y0}" width="${X1-X0}" height="${PH.y+26-P.y0}" fill="var(--panel)" rx="8" stroke="var(--line)"/>`;
@@ -91,45 +95,73 @@ function mountHeart(stage, api){
     svg.innerHTML = s;
     st.phaseColors = pc;
   }
+  // smooth closed/open curve through points (Catmull-Rom)
+  const sm = (pts, closed = true) => { const n = pts.length, Q = i => pts[closed ? (i + n) % n : Math.max(0, Math.min(n - 1, i))]; let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < (closed ? n : n - 1); i++){ const p0 = Q(i - 1), p1 = Q(i), p2 = Q(i + 1), p3 = Q(i + 2); d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`; } return d + (closed ? 'Z' : ''); };
+  const scaleAbout = (pts, c, k) => pts.map(([x, y]) => [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k]);
+  const vessel = (d, w, c1, c2, extra = '') => `<path d="${d}" stroke="${c2}" stroke-width="${w + 5}" fill="none" stroke-linecap="round" ${extra}/><path d="${d}" stroke="${c1}" stroke-width="${w}" fill="none" stroke-linecap="round" ${extra}/><path d="${d}" stroke="#fff" stroke-opacity=".18" stroke-width="${w * .28}" fill="none" stroke-linecap="round" transform="translate(-${w * .18} -${w * .12})" ${extra}/>`;
+  const HEART = [[104,182],[70,236],[58,300],[78,366],[112,430],[170,500],[250,560],[330,598],[372,592],[414,540],[440,450],[438,350],[424,272],[398,212],[346,180],[280,186],[214,196],[160,176]];
+  const RV0 = [[132,368],[188,352],[236,356],[256,404],[268,468],[262,516],[226,508],[178,470],[140,420]];
+  const LV0 = [[296,312],[336,306],[372,336],[386,400],[384,470],[366,528],[342,556],[318,540],[302,476],[290,404]];
   function heartSVG(t){
     const vol = M.vol(t), f = vol / 120;
     const valveOpen = {mitral: t > M.tMO || t < M.tMC, tricuspid: t > M.tMO + 0.01 || t < M.tMC - 0.005, aortic: t > M.tAO && t < M.tAC, pulmonic: t > M.tAO - 0.01 && t < M.tAC + 0.015};
-    const act = x => t >= x;
-    const sa = act(0.02*M.sc) && t < 0.06*M.sc, atr = t > 0.02*M.sc && t < M.tQ, avn = t > 0.08*M.sc && t < M.tQ, his = t >= M.tQ - 0.005 && t < M.tQ + 0.03, purk = t >= M.tQ + 0.01 && t < M.tQ + 0.05, vdep = t >= M.tQ + 0.02 && t < M.tAC - 0.03*M.sc;
-    const lvRy = 92 * (0.72 + 0.28*f), lvRx = 70 * (0.78 + 0.22*f), rvR = 0.78 + 0.22*f;
-    const atrF = 1 - 0.12*Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.06*M.sc)/(0.1*M.sc)))));
-    const wall = d => d ? 'var(--eosin)' : 'var(--mem)';
+    const sa = t >= 0.02*M.sc && t < 0.06*M.sc, atr = t > 0.02*M.sc && t < M.tQ, avn = t > 0.08*M.sc && t < M.tQ, his = t >= M.tQ - 0.005 && t < M.tQ + 0.03, purk = t >= M.tQ + 0.01 && t < M.tQ + 0.05, vdep = t >= M.tQ + 0.02 && t < M.tAC - 0.03*M.sc;
+    const atrF = 1 - 0.13*Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.06*M.sc)/(0.1*M.sc)))));
+    const vK = 0.62 + 0.38 * Math.min(1.25, f);           // ventricular cavity size follows LV volume
+    const hK = 0.975 + 0.025 * Math.min(1.2, f);          // whole heart squeezes a little in systole
     let s = '';
-    // great vessels
-    s += `<path class="hot" data-id="aorta" d="M320 300 C318 220 300 120 270 95 C240 70 200 75 205 110" stroke="#d83a3a" stroke-width="34" fill="none" opacity=".9"/><path d="M262 92 C300 60 360 70 380 120 L392 250" stroke="#d83a3a" stroke-width="30" fill="none" opacity=".9"/>`;
-    s += `<path d="M195 320 C190 250 230 190 300 175" stroke="#5c6fd0" stroke-width="26" fill="none" opacity=".9"/>`;
-    s += `<path d="M110 60 L118 190" stroke="#3a5fc8" stroke-width="30" fill="none"/><path d="M118 330 L112 560" stroke="#3a5fc8" stroke-width="30" fill="none"/>`;
-    s += `<text class="lbl-m" x="70" y="58">SVC</text><text class="lbl-m" x="70" y="560">IVC</text><text class="lbl-m" x="400" y="245">aorta</text><text class="lbl-m" x="312" y="168">pulm. trunk</text>`;
+    // vessels behind the heart: descending aorta, pulmonary veins, right pulmonary artery
+    s += vessel('M392 96 C410 130 412 200 404 300', 26, '#c8373f', '#8e2028', 'opacity=".55"');
+    s += `<g class="hot" data-id="pveins">${vessel('M448 196 C430 200 410 206 392 214', 16, '#d9545c', '#9b2c35')}${vessel('M448 252 C430 250 412 248 396 246', 16, '#d9545c', '#9b2c35')}</g>`;
+    s += `<g class="hot" data-id="vc">${vessel('M118 30 L120 214', 32, '#5a6fc6', '#2f3f86')}${vessel('M104 330 C100 420 98 520 100 612', 34, '#5a6fc6', '#2f3f86')}</g>`;
+    // heart body (myocardium)
+    s += `<g transform="translate(250 390) scale(${hK.toFixed(3)}) translate(-250 -390)">`;
+    s += `<path d="${sm(HEART)}" fill="url(#hMyo)" stroke="#5e1a24" stroke-width="2.5" filter="url(#fx-soft)"/>`;
+    s += `<g class="hot" data-id="septum"><path d="M252 352 C276 420 296 500 330 586 L350 586 C320 500 300 420 290 340Z" fill="#0000"/></g>`;
     // atria
-    s += `<g class="hot" data-id="ra"><ellipse cx="128" cy="255" rx="${58*atrF}" ry="${68*atrF}" fill="#7b8fd6" stroke="${wall(atr)}" stroke-width="7"/></g>`;
-    s += `<g class="hot" data-id="la"><ellipse cx="300" cy="225" rx="${62*atrF}" ry="${46*atrF}" fill="#e07a7a" stroke="${wall(atr)}" stroke-width="7"/></g>`;
-    // ventricles
-    s += `<g class="hot" data-id="rv"><path d="M${150-60*rvR} 340 Q${140-70*rvR} ${430+40*rvR} 230 ${470+50*rvR} L232 340 Z" fill="#7b8fd6" stroke="${wall(vdep)}" stroke-width="9" stroke-linejoin="round"/></g>`;
-    s += `<g class="hot" data-id="lv"><ellipse cx="300" cy="${330+lvRy}" rx="${lvRx}" ry="${lvRy}" fill="#e07a7a" stroke="${wall(vdep)}" stroke-width="16"/></g>`;
-    s += `<text class="lbl" x="128" y="259" text-anchor="middle" font-weight="700" pointer-events="none">RA</text><text class="lbl" x="300" y="229" text-anchor="middle" font-weight="700" pointer-events="none">LA</text><text class="lbl" x="180" y="420" text-anchor="middle" font-weight="700" pointer-events="none">RV</text><text class="lbl" x="300" y="${336+lvRy}" text-anchor="middle" font-weight="700" pointer-events="none">LV</text>`;
-    // valves
-    const valve = (id, x, y, open, rot) => { const a = open ? 70 : 0; return `<g class="hot" data-id="${id}" transform="translate(${x} ${y}) rotate(${rot})"><rect x="-26" y="-10" width="52" height="20" fill="transparent"/><line x1="-22" y1="0" x2="${-22 + 20*Math.cos(a*Math.PI/180)}" y2="${20*Math.sin(a*Math.PI/180)}" stroke="var(--fg)" stroke-width="5" stroke-linecap="round"/><line x1="22" y1="0" x2="${22 - 20*Math.cos(a*Math.PI/180)}" y2="${20*Math.sin(a*Math.PI/180)}" stroke="var(--fg)" stroke-width="5" stroke-linecap="round"/></g>`; };
-    s += valve('tricuspid', 150, 330, valveOpen.tricuspid, 0) + valve('mitral', 282, 296, valveOpen.mitral, 0) + valve('aortic', 328, 300, valveOpen.aortic, 180) + valve('pulmonic', 196, 316, valveOpen.pulmonic, 180);
-    // flow arrows
-    if (valveOpen.mitral) s += `<line x1="282" y1="270" x2="290" y2="340" stroke="var(--fg)" stroke-width="2.5" marker-end="url(#arr)" opacity=".7"/>`;
-    if (valveOpen.tricuspid) s += `<line x1="140" y1="300" x2="150" y2="365" stroke="var(--fg)" stroke-width="2.5" marker-end="url(#arr)" opacity=".7"/>`;
-    if (valveOpen.aortic) s += `<line x1="326" y1="340" x2="322" y2="250" stroke="var(--fg)" stroke-width="2.5" marker-end="url(#arr)" opacity=".7"/>`;
-    if (valveOpen.pulmonic) s += `<line x1="200" y1="350" x2="198" y2="270" stroke="var(--fg)" stroke-width="2.5" marker-end="url(#arr)" opacity=".7"/>`;
-    if (st.p.valve === 'mr' && t > M.tMC && t < M.tAC) s += `<line x1="282" y1="330" x2="290" y2="250" stroke="var(--bad)" stroke-width="3" marker-end="url(#arr)"/>`;
-    // conduction system
-    const glow = on => on ? 'var(--warn)' : 'var(--muted)';
-    s += `<g class="hot" data-id="sa"><circle cx="112" cy="196" r="${sa?11:8}" fill="${glow(sa)}" stroke="var(--fg)" stroke-width="1.5"/></g>`;
-    s += `<path d="M112 196 Q170 240 210 330 M112 196 Q220 190 300 210" stroke="${glow(atr)}" stroke-width="2" fill="none" stroke-dasharray="4 4" opacity=".9"/>`;
-    s += `<g class="hot" data-id="av"><circle cx="212" cy="334" r="${avn?10:7}" fill="${glow(avn)}" stroke="var(--fg)" stroke-width="1.5"/></g>`;
-    s += `<g class="hot" data-id="his"><path d="M212 334 L230 370 L224 500 M230 370 L250 400 Q262 470 270 530" stroke="${glow(his)}" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
-    s += `<g class="hot" data-id="purk"><path d="M224 500 Q160 520 110 440 M270 530 Q320 590 370 470 M262 470 Q300 520 350 430" stroke="${glow(purk)}" stroke-width="3" fill="none"/></g>`;
-    const L = (x, y, t, a = 'start') => `<text class="lbl-m" x="${x}" y="${y}" text-anchor="${a}" fill="var(--fg)" paint-order="stroke" stroke="var(--bg)" stroke-width="3" pointer-events="none">${t}</text>`;
-    s += L(64, 186, 'SA node', 'end') + L(204, 368, 'AV node', 'end') + L(330, 600, 'Purkinje fibres');
+    const RA = scaleAbout([[92,214],[120,198],[160,214],[186,262],[184,320],[160,346],[118,350],[86,320],[76,264]], [130,275], atrF);
+    const LA = scaleAbout([[268,214],[312,196],[364,200],[398,222],[400,252],[372,272],[318,280],[280,270],[262,244]], [330,238], atrF);
+    s += `<g class="hot" data-id="ra"><path d="${sm(RA)}" fill="url(#hBlueB)" stroke="${atr ? 'var(--warn)' : '#4b2030'}" stroke-width="${atr ? 3 : 1.5}"/></g>`;
+    s += `<g class="hot" data-id="la"><path d="${sm(LA)}" fill="url(#hRedB)" stroke="${atr ? 'var(--warn)' : '#4b2030'}" stroke-width="${atr ? 3 : 1.5}"/></g>`;
+    // ventricles + outflow tracts
+    const RV = scaleAbout(RV0, [200, 430], vK), LV = scaleAbout(LV0, [338, 430], vK);
+    s += `<g class="hot" data-id="rv"><path d="M206 356 C204 320 210 270 214 228 L246 228 C244 270 246 320 242 360Z" fill="url(#hBlueB)"/><path d="${sm(RV)}" fill="url(#hBlueB)" stroke="#4b2030" stroke-width="1.5"/></g>`;
+    s += `<g class="hot" data-id="lv"><path d="M278 258 C282 280 290 300 300 322 L328 312 C316 292 306 276 302 256Z" fill="url(#hRedB)"/><path d="${sm(LV)}" fill="url(#hRedB)" stroke="#4b2030" stroke-width="1.5"/></g>`;
+    // trabeculae & papillary muscles, chordae tendineae
+    s += `<g pointer-events="none" opacity=".9"><path d="M186 470 q10 -14 22 -6" stroke="#8e2f3a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M330 520 q-6 -20 6 -30" stroke="#8e2f3a" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M372 478 q-12 -14 -2 -30" stroke="#8e2f3a" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+    s += `<path d="M150 352 L194 464 M182 352 L198 462 M300 296 L334 492 M336 294 L372 450" stroke="#f3e6d8" stroke-width="1.2" opacity=".75"/></g>`;
+    // vessels in front: SVC, IVC, aorta, pulmonary trunk
+    s += `<g class="hot" data-id="aorta">${vessel('M290 262 C284 200 268 140 280 100 C292 64 340 50 372 64 C392 74 396 92 392 100', 30, '#d43d45', '#8e2028')}${vessel('M300 66 L292 24 M330 54 L330 18 M358 58 L368 22', 10, '#d43d45', '#8e2028')}</g>`;
+    s += `<g class="hot" data-id="pa">${vessel('M230 222 C228 180 236 150 262 132 C290 116 322 120 352 130 C372 136 392 140 420 142', 28, '#5f74d0', '#34428f')}</g>`;
+    s += `</g>`;
+    // valves: two leaflets hinged at the annulus; open = swung downstream
+    const valve = (id, cx, cy, w, rot, open, dir) => { const a = open ? 72 * dir : 0, L = w * .5 - 2;
+      const leaf = side => { const hx = side * w / 2, ang = (side < 0 ? 0 : 180) + (side < 0 ? a : -a); const ex = hx + Math.cos(ang * Math.PI / 180) * L, ey = Math.sin(ang * Math.PI / 180) * L; return `<path d="M${hx.toFixed(1)} 0 Q${((hx + ex) / 2 + 3 * side * (open ? -1 : 0)).toFixed(1)} ${(ey / 2 + (open ? 0 : 5 * dir)).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#fbf3e8" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M${hx.toFixed(1)} 0 Q${((hx + ex) / 2).toFixed(1)} ${(ey / 2).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#3a2232" stroke-width="1.2" fill="none"/>`; };
+      return `<g class="hot" data-id="${id}" transform="translate(${cx} ${cy}) rotate(${rot})"><rect x="${-w / 2 - 6}" y="-14" width="${w + 12}" height="28" fill="#0000"/><line x1="${-w / 2 - 4}" y1="0" x2="${-w / 2 + 2}" y2="0" stroke="#f3dcc0" stroke-width="7" stroke-linecap="round"/><line x1="${w / 2 - 2}" y1="0" x2="${w / 2 + 4}" y2="0" stroke="#f3dcc0" stroke-width="7" stroke-linecap="round"/>${leaf(-1)}${leaf(1)}</g>`; };
+    s += valve('tricuspid', 165, 350, 64, 4, valveOpen.tricuspid, 1) + valve('mitral', 318, 292, 56, -10, valveOpen.mitral, 1) + valve('aortic', 290, 258, 34, 8, valveOpen.aortic, -1) + valve('pulmonic', 230, 226, 34, 0, valveOpen.pulmonic, -1);
+    // flow arrows through open valves
+    const arrow = (d, c) => `<path d="${d}" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round" marker-end="url(#harr)" opacity=".9"/>`;
+    if (valveOpen.tricuspid) s += arrow('M150 300 C156 330 162 370 172 404', '#e8eeff');
+    if (valveOpen.mitral) s += arrow('M330 246 C326 290 330 330 338 372', '#ffe9e9');
+    if (valveOpen.aortic) s += arrow('M316 330 C300 300 292 260 286 200', '#ffe9e9');
+    if (valveOpen.pulmonic) s += arrow('M226 330 C228 290 228 250 230 186', '#e8eeff');
+    if (st.p.valve === 'mr' && t > M.tMC && t < M.tAC) s += arrow('M328 330 C326 300 322 270 318 236', 'var(--bad)');
+    if (st.p.valve === 'as' && valveOpen.aortic) s += `<circle cx="290" cy="244" r="14" fill="none" stroke="var(--warn)" stroke-width="3" stroke-dasharray="3 3"/>`;
+    // conduction system (glows while it is active)
+    const glow = on => on ? '#ffd23f' : '#c9a227';
+    const gf = on => on ? 'filter="url(#fx-glow)"' : 'opacity=".75"';
+    s += `<path d="M120 200 Q170 250 232 344 M120 200 Q220 196 300 214" stroke="${glow(atr)}" stroke-width="${atr ? 3 : 2}" fill="none" stroke-dasharray="5 4" ${gf(atr)}/>`;
+    s += `<g class="hot" data-id="sa"><circle cx="120" cy="200" r="${sa ? 12 : 8}" fill="${glow(sa)}" stroke="#5e3a00" stroke-width="1.5" ${gf(sa)}/></g>`;
+    s += `<g class="hot" data-id="av"><circle cx="234" cy="346" r="${avn ? 10 : 7}" fill="${glow(avn)}" stroke="#5e3a00" stroke-width="1.5" ${gf(avn)}/></g>`;
+    s += `<g class="hot" data-id="his"><path d="M234 346 L262 392 M262 392 C272 450 292 520 330 576 M262 392 C256 440 240 480 224 498 L176 456" stroke="${glow(his || purk)}" stroke-width="${his ? 6 : 4}" fill="none" stroke-linecap="round" ${gf(his)}/></g>`;
+    s += `<g class="hot" data-id="purk"><path d="M330 576 C380 560 410 500 418 420 M330 576 C360 540 380 500 392 452 M176 456 C140 420 104 380 90 340 M224 498 C196 480 160 470 128 440" stroke="${glow(purk || vdep)}" stroke-width="${purk ? 3.5 : 2.4}" fill="none" stroke-linecap="round" ${gf(purk)}/></g>`;
+    // labels
+    const C = (x, y, txt) => `<text x="${x}" y="${y}" text-anchor="middle" font-weight="800" font-size="16" fill="#fff" stroke="#0007" stroke-width="3" paint-order="stroke" pointer-events="none" font-family="var(--font-d)">${txt}</text>`;
+    s += C(128, 282, 'RA') + C(338, 244, 'LA') + C(206, 440, 'RV') + C(340, 440, 'LV');
+    const L = (x, y, txt, a = 'start') => `<text class="lbl-m" x="${x}" y="${y}" text-anchor="${a}" fill="var(--fg)" paint-order="stroke" stroke="var(--bg)" stroke-width="3" pointer-events="none">${txt}</text>`;
+    s += L(140, 26, 'SVC') + L(124, 612, 'IVC') + L(232, 20, 'aorta', 'end') + L(446, 168, 'pulm. trunk', 'end') + L(446, 280, 'pulm. veins', 'end');
+    s += L(102, 196, 'SA node', 'end') + L(226, 368, 'AV node', 'end') + L(392, 612, 'Purkinje fibres', 'end');
     return s;
   }
   let last = performance.now(), raf;
@@ -148,7 +180,7 @@ function mountHeart(stage, api){
     pvDot && pvDot(M.vol(t), M.lv(t));
     raf = requestAnimationFrame(loop);
   }
-  svg.addEventListener('pointerdown', e => { const g = e.target.closest('.hot'); if (!g) return; const p = PARTS[g.dataset.id]; if (!p) return; api.select({kicker:'Heart', title:p[0], html:`<p>${p[1]}</p>${p[2] ? `<div class="go"><button class="btn" data-go="${p[2]}">Zoom into the cell →</button></div>` : ''}`}); });
+  svg.addEventListener('pointerdown', e => { const g = e.target.closest('.hot'); if (!g) return; const p = PARTS[g.dataset.id]; if (!p) return; api.select({kicker:'Heart', title:p[0], html:`<p>${p[1]}</p>${p[2] ? `<div class="go"><button class="btn" data-go="${p[2]}">Zoom into the heart wall →</button></div>` : ''}`}); });
   svg.addEventListener('mousemove', e => { const g = e.target.closest('.hot'); if (!g){ api.tip(null); return; } const p = PARTS[g.dataset.id]; if (p) api.tip(e, p[0], 'click for detail'); });
   svg.addEventListener('mouseleave', () => api.tip(null));
   let pvDot = null;
@@ -162,11 +194,11 @@ function mountHeart(stage, api){
   return {
     destroy(){ cancelAnimationFrame(raf); wrap.remove(); api.tip(null); },
     setPlaying(v){ st.playing = v; }, setSpeed(v){ st.speed = v * 0.5; },
-    focus(ids){ const k = ids && ids[0]; setBand(k && k.startsWith('ph:') ? k.slice(3) : null); if (k && PARTS[k]) api.select({kicker:'Heart', title:PARTS[k][0], html:`<p>${PARTS[k][1]}</p>${PARTS[k][2] ? `<div class="go"><button class="btn" data-go="${PARTS[k][2]}">Zoom into the cell →</button></div>` : ''}`}); },
+    focus(ids){ const k = ids && ids[0]; setBand(k && k.startsWith('ph:') ? k.slice(3) : null); if (k && PARTS[k]) api.select({kicker:'Heart', title:PARTS[k][0], html:`<p>${PARTS[k][1]}</p>${PARTS[k][2] ? `<div class="go"><button class="btn" data-go="${PARTS[k][2]}">Zoom into the heart wall →</button></div>` : ''}`}); },
     controls(el){
       const sl = (id, label, min, max, step, val, fmt) => `<div class="slider"><label for="${id}">${label}</label><output id="${id}O">${fmt(val)}</output><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
       const F = {hr: v => v + ' /min', preload: v => '×' + (+v).toFixed(2), contract: v => '×' + (+v).toFixed(2), afterload: v => '×' + (+v).toFixed(2)};
-      el.innerHTML = `<h3>Zoom deeper</h3><div class="go" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-go="cell:myocyte">Ventricular myocyte →</button><button class="btn ghost" data-go="cell:sanode">SA node cell →</button></div>
+      el.innerHTML = `<h3>Zoom deeper</h3><div class="go" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-go="st:heartwall">Heart wall & conduction tissue →</button></div>
         <h3>Haemodynamics</h3>${sl('hr','Heart rate',40,180,1,st.p.hr,F.hr)}${sl('preload','Preload (venous return)',0.7,1.5,0.01,st.p.preload,F.preload)}${sl('contract','Contractility (inotropy)',0.4,1.6,0.01,st.p.contract,F.contract)}${sl('afterload','Afterload (arterial resistance)',0.7,1.6,0.01,st.p.afterload,F.afterload)}
         <h3>Valve disease</h3><div class="mods" id="vd"><button class="mod" data-kind="state" data-v="normal" aria-pressed="true">Normal valves</button><button class="mod" data-kind="disease" data-v="as" aria-pressed="false">Aortic stenosis</button><button class="mod" data-kind="disease" data-v="mr" aria-pressed="false">Mitral regurgitation</button></div>
         <div class="moddesc" id="vdd"></div>
@@ -189,15 +221,7 @@ function mountHeart(stage, api){
       el.querySelector('#vd').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.p.valve = b.dataset.v; el.querySelectorAll('#vd button').forEach(x => x.setAttribute('aria-pressed', x === b)); el.querySelector('#vdd').innerHTML = VD[b.dataset.v][1] ? `<div data-kind="disease">${VD[b.dataset.v][1]}</div>` : ''; upd(); });
       upd();
     },
-    tour:[
-      {text:'One heartbeat, slowed down. Left: the heart with its valves and conduction system. Right: the <b>Wiggers diagram</b>, with pressures, LV volume, ECG and heart sounds on one time axis.',focus:[]},
-      {text:'The <b>SA node</b> fires, a P wave sweeps the atria, and <b>atrial systole</b> tops up the ventricles (the "atrial kick", ≈ 15–20% of filling).',focus:['ph:atr']},
-      {text:'The impulse pauses in the <b>AV node</b>, then races down the His–Purkinje system: the QRS complex.',focus:['av']},
-      {text:'The ventricle contracts and LV pressure exceeds LA pressure, so the mitral valve closes (<b>S1</b>). All valves are shut: <b>isovolumetric contraction</b>.',focus:['ph:ivc']},
-      {text:'When LV pressure passes aortic pressure (≈ 80 mmHg), the aortic valve opens and <b>ejection</b> begins. Volume falls from ≈ 120 to ≈ 50 mL.',focus:['ph:rej']},
-      {text:'The aortic valve slams shut (<b>S2</b>, dicrotic notch). LV pressure falls with every valve closed: <b>isovolumetric relaxation</b>.',focus:['ph:ivr']},
-      {text:'The mitral valve opens and the ventricle fills fast, then slowly (diastasis). Try the sliders: preload, contractility and afterload reshape the PV loop.',focus:['ph:rf']},
-    ]
+    tour: TOURS.heart
   };
 }
 window.HeartViews = { mountHeart };
