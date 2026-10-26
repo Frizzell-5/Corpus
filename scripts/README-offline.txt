@@ -12,5 +12,10 @@ Contents
   js/           atlas code and the cell/transporter data
   vendor/       Three.js 0.147 (MIT licence, see vendor/THREE-LICENSE.txt)
   icons/        app icons
+  assets/histo/ histology photomicrographs from Wikimedia Commons; each slide names its author
+                and licence (CC0, public domain, CC BY or CC BY-SA), and the Slide tab links the source
+
+Recorded narration is a separate download (Corpus-voices.zip). Unzip it over this folder so the
+audio/ folder sits next to Corpus.html. Without it, tours are read by your system voice.
 
 Corpus is an educational model. It is not medical advice.

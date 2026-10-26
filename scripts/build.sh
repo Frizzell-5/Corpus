@@ -12,10 +12,13 @@ sed "s/__VERSION__/$VER/" sw.js > dist/sw.js
 
 TMP=$(mktemp -d); STAGE="$TMP/Corpus"; mkdir -p "$STAGE"
 python3 scripts/make_app.py atlas.html "$STAGE/Corpus.html" --offline
-cp -R js vendor icons audio "$STAGE/"
+cp -R js vendor icons "$STAGE/"
 mkdir -p "$STAGE/assets" && cp -R assets/histo "$STAGE/assets/"
 sed "s/__VERSION__/$VER/" scripts/README-offline.txt > "$STAGE/README.txt"
 (cd "$TMP" && zip -qr "Corpus-$VER.zip" Corpus)
+# recorded narration ships separately (Pages limits files to 25 MiB); unzip it into the same folder
+mkdir -p "$TMP/v/Corpus" && cp -R audio "$TMP/v/Corpus/" && (cd "$TMP/v" && zip -qr ../Corpus-voices.zip Corpus)
+cp "$TMP/Corpus-voices.zip" dist/download/
 cp "$TMP/Corpus-$VER.zip" dist/download/
 cp "$TMP/Corpus-$VER.zip" dist/download/Corpus.zip
 rm -rf "$TMP"
