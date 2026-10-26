@@ -40,11 +40,15 @@ function mountOrgan(stage, api){
   const cx = 440, cy = 330, rx = 220, ry = 285;
   const S = [570, 335];
   let s = `<svg class="diagram" viewBox="0 0 1000 660" role="img" aria-label="Coronal section of the kidney">`;
+  // soft lighting and a contact shadow so the cut kidney reads as a solid organ
+  s += `<defs><radialGradient id="kShade" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient>
+    <filter id="kTex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".03 .04" numOctaves="4" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 .25  0 0 0 0 .05  0 0 0 0 .05  0 0 0 -1.4 .62"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+    <filter id="kDrop" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity=".35"/></filter></defs>`;
   // adrenal
   s += `<g class="hot" data-id="adrenal"><path d="M330 52 q60 -40 140 -10 q20 10 10 30 q-80 -10 -150 -20z" fill="#d9b25a" stroke="#9b7a2a" stroke-width="2"/></g>`;
   // capsule/cortex
   const outer = bean(cx, cy, rx, ry, 1);
-  s += `<g class="hot" data-id="capsule"><path d="${pathOf(bean(cx,cy,rx,ry,1.025))}" fill="${TIS.caps}"/></g>`;
+  s += `<g class="hot" data-id="capsule"><path d="${pathOf(bean(cx,cy,rx,ry,1.025))}" fill="${TIS.caps}" filter="url(#kDrop)"/></g>`;
   s += `<g class="hot" data-id="cortex"><path d="${pathOf(outer)}" fill="${TIS.cortex}"/></g>`;
   // granular cortex texture
   for (let i = 0; i < 260; i++){ const th = -Math.PI + Math.random()*2*Math.PI; if (Math.abs(th) < 0.5) continue; const k = 0.82 + Math.random()*0.15; const p = beanAt(cx,cy,rx,ry,th,k); s += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(1+Math.random()*1.4).toFixed(1)}" fill="${TIS.cortex2}" pointer-events="none"/>`; }
@@ -100,6 +104,7 @@ function mountOrgan(stage, api){
   };
   ves += vtree(TIS.vein, 16, 'vein') + vtree(TIS.art, 0, 'artery');
   s += ves;
+  s += `<g pointer-events="none"><path d="${pathOf(bean(cx,cy,rx,ry,1.025))}" fill="#000" filter="url(#kTex)" opacity=".8"/><path d="${pathOf(bean(cx,cy,rx,ry,1.025))}" fill="url(#kShade)"/></g>`;
   // magnifier → nephron
   const mg = beanAt(cx,cy,rx,ry,Math.PI*0.98,0.78);
   s += `<g class="hot" data-id="zoomneph" tabindex="0" role="button" aria-label="Zoom into a nephron">

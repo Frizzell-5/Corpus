@@ -78,7 +78,7 @@ S.stomach = {
     s += hot('oeso', `<path d="M318 20 C318 60 312 90 304 124" stroke="#c97a6e" stroke-width="44" fill="none" stroke-linecap="round"/><path d="M318 20 C318 60 312 90 304 124" stroke="#e9a497" stroke-width="30" fill="none" stroke-linecap="round"/>`);
     s += hot('duod', `<path d="M420 492 C380 520 330 540 290 560 C250 580 250 630 290 640" stroke="#d99a6a" stroke-width="40" fill="none" stroke-linecap="round"/><path d="M420 492 C380 520 330 540 290 560 C250 580 250 630 290 640" stroke="#f0bd8c" stroke-width="26" fill="none" stroke-linecap="round"/>`);
     // outer stomach + inner mucosa (opened)
-    s += `<path d="${smooth(out)}" fill="url(#stG)" stroke="#9b4f4c" stroke-width="3" filter="url(#fx-soft)"/>`;
+    s += `<path d="${smooth(out)}" fill="url(#stG)" stroke="#9b4f4c" stroke-width="3" filter="url(#organ)"/>`;
     const inner = out.map(([x, y]) => [450 + (x - 450) * .9, 330 + (y - 330) * .9]);
     s += `<path d="${smooth(inner)}" fill="url(#stIn)" stroke="#c77f7a" stroke-width="2"/>`;
     // region hotspots (inside clip of the inner shape)
@@ -214,14 +214,14 @@ S.smallint = {
     seed = 31;
     let s = `<defs>${lin('siG',[[0,'#f3c39a'],[1,'#d9935e']])}</defs>`;
     // duodenum C-loop around pancreas head
-    s += hot('duod', `<path d="M110 120 C200 110 230 170 220 240 C210 320 140 330 110 300" stroke="#c9844f" stroke-width="44" fill="none" stroke-linecap="round"/><path d="M110 120 C200 110 230 170 220 240 C210 320 140 330 110 300" stroke="url(#siG)" stroke-width="32" fill="none" stroke-linecap="round"/>`);
+    s += hot('duod', `<path d="M110 120 C200 110 230 170 220 240 C210 320 140 330 110 300" stroke="#c9844f" stroke-width="44" fill="none" stroke-linecap="round" filter="url(#tissue)"/><path d="M110 120 C200 110 230 170 220 240 C210 320 140 330 110 300" stroke="url(#siG)" stroke-width="32" fill="none" stroke-linecap="round"/>`);
     s += `<ellipse cx="150" cy="215" rx="34" ry="52" fill="${C.panc}" stroke="${C.panc2}" stroke-width="2" pointer-events="none"/><text x="150" y="219" text-anchor="middle" class="lbl-m">pancreas</text>`;
     s += hot('ampulla', `<circle cx="210" cy="250" r="9" fill="#7fae3a" stroke="#4d7a1d" stroke-width="2"/>`);
     // jejunum coils
     const jej = 'M110 300 C60 360 120 400 200 380 C300 350 330 420 260 450 C190 480 230 540 330 520 C420 500 430 430 380 400';
-    s += hot('jej', `<path d="${jej}" stroke="#c9844f" stroke-width="40" fill="none" stroke-linecap="round"/><path d="${jej}" stroke="#eab48a" stroke-width="28" fill="none" stroke-linecap="round"/>`);
+    s += hot('jej', `<path d="${jej}" stroke="#c9844f" stroke-width="40" fill="none" stroke-linecap="round" filter="url(#tissue)"/><path d="${jej}" stroke="#eab48a" stroke-width="28" fill="none" stroke-linecap="round"/>`);
     const ile = 'M380 400 C330 360 360 300 430 320 C500 340 520 420 470 470 C430 510 470 580 540 560';
-    s += hot('ileum', `<path d="${ile}" stroke="#c9844f" stroke-width="36" fill="none" stroke-linecap="round"/><path d="${ile}" stroke="#f0c8a4" stroke-width="24" fill="none" stroke-linecap="round"/>`);
+    s += hot('ileum', `<path d="${ile}" stroke="#c9844f" stroke-width="36" fill="none" stroke-linecap="round" filter="url(#tissue)"/><path d="${ile}" stroke="#f0c8a4" stroke-width="24" fill="none" stroke-linecap="round"/>`);
     s += hot('icv', `<circle cx="545" cy="560" r="16" fill="#a8664a" stroke="#6b3a24" stroke-width="2"/><path d="M560 560 C600 560 620 520 600 480" stroke="#b78a6a" stroke-width="30" fill="none" stroke-linecap="round" opacity=".8"/>`);
     s += `<text x="615" y="470" class="lbl-m">colon</text>`;
     // Peyer's patch dots on ileum
@@ -352,8 +352,8 @@ S.liver = {
     seed = 51;
     let s = `<defs>${rad('lvG',[[0,'#b65a47'],[.7,'#8f3f31'],[1,'#6e2c22']],.35,.3,.9)}${rad('gbG',[[0,'#a8cf6a'],[1,'#5f8f2a']])}</defs>`;
     const R = [[110,250],[200,150],[360,110],[520,110],[680,130],[820,180],[880,240],[830,290],[700,330],[560,380],[430,430],[300,440],[180,400],[120,330]];
-    s += hot('right', `<path d="${smooth(R)}" fill="url(#lvG)" stroke="#5e241b" stroke-width="3" filter="url(#fx-soft)"/>`);
-    s += hot('left', `<path d="${smooth([[480,118],[620,112],[760,150],[860,210],[880,250],[820,292],[690,330],[560,370],[520,240]])}" fill="#9d4a3a" stroke="#5e241b" stroke-width="2"/>`);
+    s += hot('right', `<path d="${smooth(R)}" fill="url(#lvG)" stroke="#5e241b" stroke-width="3" filter="url(#organ)"/>`);
+    s += hot('left', `<path d="${smooth([[480,118],[620,112],[760,150],[860,210],[880,250],[820,292],[690,330],[560,370],[520,240]])}" fill="#9d4a3a" stroke="#5e241b" stroke-width="2" filter="url(#organ)"/>`);
     s += hot('falc', `<path d="M500 110 C505 200 515 300 530 390" stroke="#e8c8b8" stroke-width="7" fill="none"/>`);
     // surface sheen & lobular texture
     s += `<clipPath id="lvClip"><path d="${smooth(R)}"/></clipPath><g clip-path="url(#lvClip)" pointer-events="none">`;
@@ -467,7 +467,7 @@ S.pancreas = {
     // pancreas lobulated outline
     const out = [[120,250],[150,200],[210,180],[300,200],[400,210],[520,190],[640,170],[760,150],[860,140],[920,170],[900,220],[800,240],[680,260],[560,290],[440,320],[330,360],[240,420],[160,430],[110,380],[100,310]];
     s += `<clipPath id="pcClip"><path d="${smooth(out)}"/></clipPath>`;
-    s += `<g clip-path="url(#pcClip)">`;
+    s += `<g filter="url(#organ)"><g clip-path="url(#pcClip)">`;
     s += hot('head', `<rect x="60" y="150" width="240" height="320" fill="url(#pG)"/>`);
     s += hot('neckb', `<rect x="300" y="150" width="120" height="320" fill="#ebc48e"/>`);
     s += hot('bodyp', `<rect x="420" y="120" width="300" height="320" fill="url(#pG)"/>`);
@@ -478,7 +478,7 @@ S.pancreas = {
     const md = 'M880 175 C760 190 620 220 500 255 C400 285 300 320 230 360 C190 382 160 390 128 392';
     s += hot('mduct', `<path d="${md}" stroke="#d7b077" stroke-width="16" fill="none"/><path d="${md}" stroke="#fff6e4" stroke-width="9" fill="none"/>`);
     for (let i = 0; i < 16; i++){ const t = .06 + i * .057; const x = 880 - t * 750, y = 175 + t * 215 + (t > .8 ? 20 : 0); const up = i % 2 ? -1 : 1; s += `<path d="M${f1(x)} ${f1(y)} l${f1(-12)} ${f1(up * 28)}" stroke="#fff6e4" stroke-width="3" stroke-linecap="round" pointer-events="none"/>`; }
-    s += `</g>`;
+    s += `</g></g>`;
     s += `<path d="${smooth(out)}" fill="none" stroke="#a87a3f" stroke-width="3" pointer-events="none"/>`;
     // islets as pale spots
     [[260,300],[480,250],[620,230],[780,190],[850,180],[700,215]].forEach(([x, y]) => s += hot('islets', `<circle cx="${x}" cy="${y}" r="9" fill="#fbf2df" stroke="#c9a46a" stroke-width="1.5"/>`));
@@ -583,7 +583,7 @@ S.thyroid = {
     // lobes
     const L = [[470,200],[440,180],[380,200],[340,260],[330,340],[350,420],[400,450],[450,430],[470,370]];
     const Rr = L.map(([x, y]) => [1000 - x, y]);
-    s += hot('lobe', `<path d="${smooth(L)}" fill="url(#thG)" stroke="#6e2420" stroke-width="2.5" filter="url(#fx-soft)"/><path d="${smooth(Rr)}" fill="url(#thG)" stroke="#6e2420" stroke-width="2.5" filter="url(#fx-soft)"/>`);
+    s += hot('lobe', `<path d="${smooth(L)}" fill="url(#thG)" stroke="#6e2420" stroke-width="2.5" filter="url(#organ)"/><path d="${smooth(Rr)}" fill="url(#thG)" stroke="#6e2420" stroke-width="2.5" filter="url(#organ)"/>`);
     s += hot('isthmus', `<path d="M460 330 C480 320 520 320 540 330 L540 380 C520 390 480 390 460 380 Z" fill="#b9473f" stroke="#6e2420" stroke-width="2"/>`);
     s += hot('pyramidal', `<path d="M520 330 C525 280 528 230 520 190" stroke="#b9473f" stroke-width="12" fill="none" stroke-linecap="round" opacity=".9"/>`);
     // follicle texture
@@ -667,8 +667,8 @@ S.lungs = {
     let s = `<defs>${rad('luG',[[0,'#f8c9cc'],[.7,'#ec9fa6'],[1,'#c96f79']],.4,.35,.85)}</defs>`;
     const RL = [[430,120],[380,140],[320,200],[280,300],[260,420],[270,530],[330,575],[420,570],[460,520],[470,400],[465,250],[455,150]];
     const LL = [[570,120],[620,140],[680,200],[720,300],[740,420],[730,530],[670,575],[600,570],[560,540],[580,470],[545,420],[540,250],[548,150]];
-    s += hot('rlung', `<path d="${smooth(RL)}" fill="url(#luG)" stroke="#a8505a" stroke-width="3" filter="url(#fx-soft)"/>`);
-    s += hot('llung', `<path d="${smooth(LL)}" fill="url(#luG)" stroke="#a8505a" stroke-width="3" filter="url(#fx-soft)"/>`);
+    s += hot('rlung', `<path d="${smooth(RL)}" fill="url(#luG)" stroke="#a8505a" stroke-width="3" filter="url(#organ)"/>`);
+    s += hot('llung', `<path d="${smooth(LL)}" fill="url(#luG)" stroke="#a8505a" stroke-width="3" filter="url(#organ)"/>`);
     // fissures
     s += hot('fiss', `<path d="M280 330 C340 320 400 300 465 290" stroke="#a8505a" stroke-width="3" fill="none"/><path d="M300 470 C360 420 420 380 465 330" stroke="#a8505a" stroke-width="3" fill="none"/><path d="M725 340 C680 340 620 320 545 280" stroke="#a8505a" stroke-width="3" fill="none"/>`);
     // heart notch shadow
@@ -848,16 +848,16 @@ S.cns = {
     let s = `<defs>${rad('brG',[[0,'#f6d3cf'],[.7,'#e9b2ae'],[1,'#c98a88']],.45,.4,.8)}</defs>`;
     const B = [[120,260],[140,170],[220,100],[340,70],[460,80],[560,130],[610,210],[600,300],[540,340],[440,350],[330,350],[220,330],[150,310]];
     // lobes via clip
-    s += `<clipPath id="brClip"><path d="${smooth(B)}"/></clipPath><g clip-path="url(#brClip)">`;
+    s += `<clipPath id="brClip"><path d="${smooth(B)}"/></clipPath><g filter="url(#organ)"><g clip-path="url(#brClip)">`;
     s += hot('frontal', `<rect x="80" y="40" width="260" height="330" fill="#f2c4c0"/>`);
     s += hot('parietal_l', `<rect x="340" y="40" width="200" height="270" fill="#efd0b8"/>`);
     s += hot('occipital', `<rect x="540" y="40" width="120" height="330" fill="#e0c8e2"/>`);
     s += hot('temporal', `<path d="M240 260 C300 230 420 230 540 250 L540 380 L240 380Z" fill="#cfe0ef"/>`);
     // gyri
     for (let i = 0; i < 26; i++){ const x = 140 + rnd() * 440, y = 100 + rnd() * 220; s += `<path d="M${f1(x)} ${f1(y)} q${f1(10 + rnd() * 18)} ${f1(-8 - rnd() * 10)} ${f1(26 + rnd() * 14)} ${f1(rnd() * 8)}" stroke="#a87674" stroke-width="2" fill="none" opacity=".55" pointer-events="none"/>`; }
-    s += `</g><path d="${smooth(B)}" fill="none" stroke="#9a5c5a" stroke-width="3" pointer-events="none"/>`;
+    s += `</g></g><path d="${smooth(B)}" fill="none" stroke="#9a5c5a" stroke-width="3" pointer-events="none"/>`;
     s += `<path d="M340 72 C330 150 350 220 330 300" stroke="#9a5c5a" stroke-width="3" fill="none" pointer-events="none"/><path d="M230 260 C320 225 420 228 540 252" stroke="#9a5c5a" stroke-width="3" fill="none" pointer-events="none"/>`;
-    s += hot('cerebellum', `<path d="${smooth([[470,350],[540,330],[600,350],[610,400],[560,430],[490,420]])}" fill="#d9a7b0" stroke="#9a5c5a" stroke-width="2"/>${Array.from({length:6}, (_, i) => `<path d="M${490 + i * 4} ${360 + i * 10} C530 ${350 + i * 10} 570 ${355 + i * 10} 600 ${370 + i * 8}" stroke="#a8707a" stroke-width="1.5" fill="none"/>`).join('')}`);
+    s += hot('cerebellum', `<path d="${smooth([[470,350],[540,330],[600,350],[610,400],[560,430],[490,420]])}" fill="#d9a7b0" stroke="#9a5c5a" stroke-width="2" filter="url(#tissue)"/>${Array.from({length:6}, (_, i) => `<path d="M${490 + i * 4} ${360 + i * 10} C530 ${350 + i * 10} 570 ${355 + i * 10} 600 ${370 + i * 8}" stroke="#a8707a" stroke-width="1.5" fill="none"/>`).join('')}`);
     s += hot('stem', `<path d="M400 340 C420 360 430 400 440 440 L470 440 C470 400 470 370 480 340Z" fill="#e8c8a8" stroke="#9a7a5a" stroke-width="2"/>`);
     s += hot('cord', `<path d="M440 440 C442 500 446 560 450 640 L466 640 C468 560 470 500 470 440Z" fill="#f0e2c4" stroke="#9a7a5a" stroke-width="2"/>`);
     s += hot('pnerve', `<path d="M462 520 C520 520 560 540 620 560 C680 580 720 600 780 620" stroke="${C.nerve}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M462 580 C510 590 540 600 580 630" stroke="${C.nerve}" stroke-width="5" fill="none" stroke-linecap="round"/>`);
@@ -965,10 +965,39 @@ S.neuron = {
   ],
 };
 
+// drawing kit shared with js/structures-more.js (more organ ladders)
+window.StructKit = { smooth, ring, lin, rad, hot, wedgeCells, RBC, C, f1, rnd, seed: n => { seed = n; } };
+
 // ======================================================================
 //   ENGINE
 // ======================================================================
 const NS = 'http://www.w3.org/2000/svg';
+// realistic tissue rendering: soft 3D shading from the shape's own outline, moist specular highlights,
+// fine mottled texture and a contact shadow. Applied with filter="url(#organ)" (big organs) or url(#tissue) (small parts).
+const ORGAN_FILTERS = `
+  <filter id="organ" x="-12%" y="-12%" width="124%" height="130%" color-interpolation-filters="sRGB">
+    <feOffset in="SourceAlpha" dy="10" result="o"/><feGaussianBlur in="o" stdDeviation="10" result="ob"/><feFlood flood-color="#000" flood-opacity=".32"/><feComposite in2="ob" operator="in" result="shadow"/>
+    <feGaussianBlur in="SourceAlpha" stdDeviation="12" result="bump"/>
+    <feDiffuseLighting in="bump" surfaceScale="9" diffuseConstant="1.05" lighting-color="#fff" result="diff"><feDistantLight azimuth="230" elevation="52"/></feDiffuseLighting>
+    <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1=".95" k2=".22" k3="0" k4="0" result="lit"/>
+    <feSpecularLighting in="bump" surfaceScale="9" specularConstant=".55" specularExponent="24" lighting-color="#fff6f0" result="spec"><feDistantLight azimuth="230" elevation="40"/></feSpecularLighting>
+    <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".022 .03" numOctaves="4" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 .22  0 0 0 0 .04  0 0 0 0 .08  0 0 0 -1.5 .78" result="mot"/>
+    <feComposite in="mot" in2="SourceAlpha" operator="in" result="motIn"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="1" seed="3" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .14 -.04" result="grain"/>
+    <feComposite in="grain" in2="SourceAlpha" operator="in" result="grainIn"/>
+    <feMerge><feMergeNode in="shadow"/><feMergeNode in="lit"/><feMergeNode in="motIn"/><feMergeNode in="grainIn"/><feMergeNode in="specIn"/></feMerge>
+  </filter>
+  <filter id="tissue" x="-15%" y="-15%" width="130%" height="135%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="bump"/>
+    <feDiffuseLighting in="bump" surfaceScale="4" diffuseConstant="1.05" lighting-color="#fff" result="diff"><feDistantLight azimuth="230" elevation="55"/></feDiffuseLighting>
+    <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1=".9" k2=".25" k3="0" k4="0" result="lit"/>
+    <feSpecularLighting in="bump" surfaceScale="4" specularConstant=".45" specularExponent="20" lighting-color="#fff" result="spec"><feDistantLight azimuth="230" elevation="42"/></feSpecularLighting>
+    <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
+    <feMerge><feMergeNode in="lit"/><feMergeNode in="specIn"/></feMerge>
+  </filter>`;
 function mount(stage, key, api){
   const D = S[key];
   const wrap = document.createElement('div'); wrap.className = 'view stview' + (D.light ? ' light' : '');
@@ -988,8 +1017,8 @@ function mount(stage, key, api){
       <text x="${f1(bx + tw / 2)}" y="${ly + 4}" text-anchor="middle" class="ptxt">${esc(short)}${o.next ? '<tspan class="zi">  ⊕</tspan>' : ''}</text></g>`;
   }).join('');
   wrap.innerHTML = `<svg class="diagram" viewBox="-20 0 1040 660" role="img" aria-label="${esc(D.fig)}">
-      <defs>${FX.commonDefs()}<marker id="stArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
-      <g class="art">${D.draw()}</g><g class="flows"></g><g class="labels" ${showLabels ? '' : 'style="display:none"'}>${labelSVG()}</g></svg>
+      <defs>${FX.commonDefs()}${ORGAN_FILTERS}<clipPath id="stFrame"><rect x="0" y="0" width="1000" height="640"/></clipPath><marker id="stArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+      <g class="art" ${D.light || D.clip ? 'clip-path="url(#stFrame)"' : ''}>${D.draw()}</g><g class="flows"></g><g class="labels" ${showLabels ? '' : 'style="display:none"'}>${labelSVG()}</g></svg>
     <div class="hzoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="reset" aria-label="Reset view">⟲</button></div>`;
   stage.appendChild(wrap);
   const svg = wrap.querySelector('svg'), flowsG = svg.querySelector('.flows');
@@ -1000,8 +1029,12 @@ function mount(stage, key, api){
     for (let i = 0; i < f.n; i++){ const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', f.r); c.setAttribute('fill', f.c); c.setAttribute('stroke', '#0004'); c.setAttribute('stroke-width', '.8'); if (f.glow) c.setAttribute('filter', 'url(#fx-glow)'); c.setAttribute('pointer-events', 'none'); flowsG.appendChild(c); dots.push({c, u: i / f.n}); }
     return {f, p, L, dots};
   });
-  let playing = true, speed = 1, raf = 0, last = performance.now();
+  let playing = true, speed = 1, raf = 0, last = performance.now(), clock = 0;
+  const artG = svg.querySelector('.art');
+  if (D.anim) D.anim(artG, 0);
   const tick = now => { const dt = Math.min(.05, (now - last) / 1000); last = now;
+    // optional per-view animation (e.g. a contracting sarcomere), driven by the same speed control as the flows
+    if (playing && D.anim){ clock += dt * speed; D.anim(artG, clock); }
     if (playing) flows.forEach(({f, p, L, dots}) => dots.forEach(d => { d.u = (d.u + dt * f.speed * speed * (400 / Math.max(200, L)) ) % 1; const q = p.getPointAtLength(d.u * L); d.c.setAttribute('cx', q.x.toFixed(1)); d.c.setAttribute('cy', q.y.toFixed(1)); const fade = Math.min(1, d.u * 12, (1 - d.u) * 12); d.c.setAttribute('opacity', fade.toFixed(2)); }));
     raf = requestAnimationFrame(tick); };
   raf = requestAnimationFrame(tick);

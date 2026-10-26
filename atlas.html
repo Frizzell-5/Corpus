@@ -269,6 +269,15 @@ svg text{font-family:var(--font-b)}
 .stview .hzoom button{background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--fg);border-color:var(--line)}
 .hzoom button{width:36px;height:36px;border-radius:10px;border:1px solid #ffffff40;background:#151826d9;color:#fff;font-size:18px;cursor:pointer}
 .hzoom button:hover{background:#3b2f86}
+.spdock{position:absolute;left:12px;bottom:12px;z-index:5;display:flex;align-items:center;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(6px);box-shadow:0 4px 14px #0003;font-size:12px;max-width:calc(100% - 24px);overflow-x:auto}
+.spdock button{border:0;background:none;color:var(--muted);font:inherit;font-variant-numeric:tabular-nums;padding:5px 8px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.spdock button:hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.spdock button[aria-pressed="true"]{background:var(--hema);color:var(--panel);font-weight:600}
+.spdock .sp-play{width:30px;height:30px;padding:0;display:grid;place-items:center;background:color-mix(in srgb,var(--fg) 10%,transparent);color:var(--fg)}
+.spdock .sp-play svg{width:14px;height:14px;fill:currentColor}
+.spdock .sp-l{color:var(--muted);padding:0 4px 0 8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.spdock.top{bottom:auto;top:12px;left:auto;right:12px}
+@media (max-width:560px){.spdock .sp-l{display:none}.spdock button{padding:5px 6px}}
 .hscale{position:absolute;left:14px;bottom:12px;background:#151826d9;color:#fff;padding:6px 10px;border-radius:8px;font-family:var(--font-m);font-size:11.5px;display:flex;flex-direction:column;gap:4px;pointer-events:none}
 .hscale i{display:block;height:4px;background:#fff;border-radius:2px}
 .hlist{margin:0;padding-left:22px;display:grid;gap:4px}
@@ -339,10 +348,12 @@ svg text{font-family:var(--font-b)}
 <script src="js/species.js"></script>
 <script src="js/cells-kidney.js"></script>
 <script src="js/cells-other.js"></script>
+<script src="js/cells-more.js"></script>
 <script src="js/tours.js"></script>
 <script src="js/speech.js"></script>
 <script src="js/narration.js"></script>
 <script src="js/structures.js"></script>
+<script src="js/structures-more.js"></script>
 <script src="js/histology.js"></script>
 <script src="js/cellview.js"></script>
 <script src="js/body3d.js"></script>

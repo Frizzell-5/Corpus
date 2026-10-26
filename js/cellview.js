@@ -295,6 +295,14 @@ function mount(host, def, ctx){
       if (u < t3) return plat + 4 - 10 * ((u - t2)/(t3 - t2));
       if (u < t4){ const z = (u - t3)/(t4 - t3); return (plat - 6) + (rest - plat + 6) * (1 - Math.pow(1 - z, 2)); }
       return rest;
+    } else if (k === 'skeletal'){
+      // end-plate potential → fast Na⁺ spike (≈ 2–4 ms in life, stretched here) → repolarisation and brief afterhyperpolarisation
+      const rest = c.rest ?? -85, t0 = 0.05, up = 0.012 / c.upstroke, t2 = t0 + up + 0.05 * c.apd;
+      if (u < t0) return rest + 30 * (u / t0) ** 2;
+      if (u < t0 + up) return rest + 30 + (115 + (c.plateau || 0)) * ((u - t0) / up);
+      if (u < t2) return 30 - (35 - rest) * ((u - t0 - up) / (t2 - t0 - up));
+      if (u < t2 + 0.08) return rest - 5 + 5 * ((u - t2) / 0.08);
+      return rest;
     } else {
       // SA node: phase 4 slope, phase 0 slow Ca upstroke, phase 3 repolarisation
       const mdp = -60, thr = -40, up = 0.15 / c.upstroke;
@@ -317,12 +325,13 @@ function mount(host, def, ctx){
     let ph = '';
     if (c.kind === 'ventricular'){
       const a = st.cyc.apd; [[0.004,'0'],[0.03,'1'],[0.16*a,'2'],[0.36*a,'3'],[0.7,'4']].forEach(([u,l]) => ph += `<text x="${40+u*920}" y="34" class="lbl-m" text-anchor="middle">${l}</text>`);
-    } else [[0.2,'4 (diastolic depolarisation)'],[0.6,'0'],[0.85,'3']].forEach(([u,l]) => ph += `<text x="${40+u*920}" y="34" class="lbl-m" text-anchor="middle">${l}</text>`);
+    } else if (c.kind === 'skeletal') [[0.02,'EPP'],[0.09,'spike'],[0.55,'rest: Ca²⁺ pumped back into the SR']].forEach(([u,l]) => ph += `<text x="${40+u*920}" y="34" class="lbl-m" text-anchor="${u < .05 ? 'start' : 'middle'}">${l}</text>`);
+    else [[0.2,'4 (diastolic depolarisation)'],[0.6,'0'],[0.85,'3']].forEach(([u,l]) => ph += `<text x="${40+u*920}" y="34" class="lbl-m" text-anchor="middle">${l}</text>`);
     const hr = Math.round(60 / cycleDur());
     s.innerHTML = `<line x1="40" x2="960" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-dasharray="3 4"/>
       <text x="4" y="${y(0)+4}" class="lbl-m">0</text><text x="4" y="${y(c.ymin+10)+4}" class="lbl-m">${c.ymin+10}</text>
       <path d="${d}" fill="none" stroke="var(--eosin)" stroke-width="2.5"/>${ph}
-      <text x="40" y="14" class="lbl-m">${esc(c.label)} · ${hr} beats/min · numbers mark AP phases</text>
+      <text x="40" y="14" class="lbl-m">${esc(c.label)} · ${hr} ${c.kind === 'skeletal' ? 'stimuli/min (slowed down)' : 'beats/min · numbers mark AP phases'}</text>
       <line id="cur" x1="40" x2="40" y1="20" y2="112" stroke="var(--hema)" stroke-width="2"/><circle id="cdot" r="5" fill="var(--hema)"/>`;
   }
 

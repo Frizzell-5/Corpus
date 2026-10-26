@@ -13,29 +13,29 @@ const ORGANS = {
   spinalcord:{name:'Spinal cord',sys:'nervous',next:'st:cns',desc:'≈ 45 cm, ends at L1–L2 (conus medullaris); 31 pairs of spinal nerves.',facts:[]},
   nerves:{name:'Peripheral nerves',sys:'nervous',next:'st:cns',desc:'Brachial plexus (C5–T1) to the arm; lumbosacral plexus to the leg; the sciatic nerve (L4–S3) is the largest nerve in the body.',facts:[['Fastest conduction','≈ 120 m/s (Aα)']]},
   heart:{name:'Heart',sys:'cardiovascular',next:'heart',desc:'Four-chambered pump, ≈ 300 g. Pumps ≈ 5 L/min at rest and up to 25 L/min in exercise.',facts:[['Stroke volume','≈ 70 mL'],['Ejection fraction','55–70%']]},
-  aorta:{name:'Aorta & arteries',sys:'cardiovascular',next:'heart',desc:'Elastic arteries damp pulsatile flow (Windkessel effect). Aortic pressure ≈ 120/80 mmHg.',facts:[]},
-  veins:{name:'Venae cavae & veins',sys:'cardiovascular',next:'heart',desc:'Veins hold ≈ 65% of blood volume (capacitance vessels).',facts:[]},
+  aorta:{name:'Aorta & arteries',sys:'cardiovascular',next:'st:vessels',desc:'Elastic arteries damp pulsatile flow (Windkessel effect). Aortic pressure ≈ 120/80 mmHg.',facts:[]},
+  veins:{name:'Venae cavae & veins',sys:'cardiovascular',next:'st:vessels',desc:'Veins hold ≈ 65% of blood volume (capacitance vessels).',facts:[]},
   lungs:{name:'Lungs',sys:'respiratory',next:'st:lungs',desc:'Right lung has 3 lobes, left has 2 (plus the lingula). ≈ 480 million alveoli give ≈ 70 m² of gas-exchange surface.',facts:[['Tidal volume','≈ 500 mL'],['Blood–gas barrier','≈ 0.3 µm']]},
   trachea:{name:'Trachea & bronchi',sys:'respiratory',next:'st:lungs',desc:'C-shaped cartilage rings, ciliated pseudostratified epithelium. The right main bronchus is wider and more vertical, so aspirated objects usually go right.',facts:[]},
-  esophagus:{name:'Oesophagus',sys:'digestive',desc:'≈ 25 cm muscular tube; upper third skeletal, lower third smooth muscle. Lower oesophageal sphincter prevents reflux.',facts:[]},
+  esophagus:{name:'Oesophagus',sys:'digestive',next:'st:esophagus',desc:'≈ 25 cm muscular tube; upper third skeletal, lower third smooth muscle. Lower oesophageal sphincter prevents reflux.',facts:[]},
   stomach:{name:'Stomach',sys:'digestive',next:'st:stomach',desc:'Secretes ≈ 2 L/day of gastric juice (HCl, pepsinogen, intrinsic factor, mucus). Parietal cells in the body/fundus make acid.',facts:[['pH','1–2'],['Capacity','≈ 1.5 L']]},
   liver:{name:'Liver',sys:'digestive',next:'st:liver',desc:'≈ 1.5 kg; dual blood supply (75% portal vein, 25% hepatic artery). Metabolism, plasma proteins, detoxification, bile.',facts:[['Bile','≈ 600 mL/day']]},
   gallbladder:{name:'Gallbladder',sys:'digestive',next:'st:liver',desc:'Stores and concentrates bile 5–10×; CCK makes it contract.',facts:[]},
   pancreas:{name:'Pancreas',sys:'digestive',next:'st:pancreas',desc:'Exocrine (acini + ducts: enzymes and HCO₃⁻) and endocrine (≈ 1 million islets: insulin, glucagon, somatostatin).',facts:[]},
-  spleen:{name:'Spleen',sys:'lymphatic',desc:'Filters blood: removes old red cells (red pulp) and mounts immune responses to blood-borne antigens (white pulp). Asplenia → risk from encapsulated bacteria.',facts:[]},
+  spleen:{name:'Spleen',sys:'lymphatic',next:'st:spleen',desc:'Filters blood: removes old red cells (red pulp) and mounts immune responses to blood-borne antigens (white pulp). Asplenia → risk from encapsulated bacteria.',facts:[]},
   smallint:{name:'Small intestine',sys:'digestive',next:'st:smallint',desc:'≈ 6 m (duodenum, jejunum, ileum). Villi and microvilli give an absorptive area of ≈ 30 m².',facts:[['Fluid absorbed','≈ 7 L/day']]},
-  colon:{name:'Large intestine',sys:'digestive',desc:'Absorbs ≈ 1.5 L water/day, ferments fibre into short-chain fatty acids, secretes K⁺.',facts:[]},
+  colon:{name:'Large intestine',sys:'digestive',next:'st:colon',desc:'Absorbs ≈ 1.5 L water/day, ferments fibre into short-chain fatty acids, secretes K⁺.',facts:[]},
   kidney:{name:'Kidneys',sys:'urinary',next:'kidney',desc:'Two 150 g organs receiving ≈ 20% of cardiac output. ≈ 1 million nephrons each filter 180 L/day of plasma and return all but ≈ 1.5 L.',facts:[['GFR','≈ 125 mL/min'],['Renal plasma flow','≈ 600 mL/min']]},
-  ureter:{name:'Ureters',sys:'urinary',desc:'≈ 25–30 cm, peristaltic. Three narrowings where stones lodge: pelviureteric junction, pelvic brim, vesicoureteric junction.',facts:[]},
-  bladder:{name:'Urinary bladder',sys:'urinary',desc:'Detrusor smooth muscle (M3 contraction, β3 relaxation). The urge to void begins around 150–300 mL.',facts:[]},
-  adrenal:{name:'Adrenal glands',sys:'endocrine',desc:'Cortex: aldosterone (glomerulosa), cortisol (fasciculata), androgens (reticularis). Medulla: adrenaline and noradrenaline.',facts:[]},
+  ureter:{name:'Ureters',sys:'urinary',next:'st:bladder',desc:'≈ 25–30 cm, peristaltic. Three narrowings where stones lodge: pelviureteric junction, pelvic brim, vesicoureteric junction.',facts:[]},
+  bladder:{name:'Urinary bladder',sys:'urinary',next:'st:bladder',desc:'Detrusor smooth muscle (M3 contraction, β3 relaxation). The urge to void begins around 150–300 mL.',facts:[]},
+  adrenal:{name:'Adrenal glands',sys:'endocrine',next:'st:adrenal',desc:'Cortex: aldosterone (glomerulosa), cortisol (fasciculata), androgens (reticularis). Medulla: adrenaline and noradrenaline.',facts:[]},
   thyroid:{name:'Thyroid',sys:'endocrine',next:'st:thyroid',desc:'Follicles make T₄/T₃; parafollicular C cells make calcitonin.',facts:[]},
-  pituitary:{name:'Pituitary',sys:'endocrine',desc:'The master gland: anterior lobe (GH, PRL, ACTH, TSH, FSH, LH), posterior lobe (ADH, oxytocin from hypothalamic neurons).',facts:[]},
-  thymus:{name:'Thymus',sys:'lymphatic',desc:'T-cell education (positive and negative selection). Largest in childhood, involutes in adults.',facts:[]},
-  nodes:{name:'Lymph nodes',sys:'lymphatic',desc:'≈ 600 nodes filter lymph; cervical, axillary and inguinal groups shown.',facts:[]},
-  skeleton:{name:'Skeleton',sys:'skeletal',desc:'206 bones in adults. Stores 99% of body calcium and 85% of phosphate; marrow makes ≈ 200 billion red cells per day.',facts:[]},
-  muscle:{name:'Skeletal muscle',sys:'muscular',desc:'≈ 40% of body mass. Major groups shown: pectoralis, rectus abdominis, deltoid, biceps, quadriceps, gastrocnemius.',facts:[]},
-  skin:{name:'Skin',sys:'skin',desc:'Largest organ (≈ 1.8 m²). Barrier, thermoregulation, vitamin D synthesis.',facts:[]},
+  pituitary:{name:'Pituitary',sys:'endocrine',next:'st:pituitary',desc:'The master gland: anterior lobe (GH, PRL, ACTH, TSH, FSH, LH), posterior lobe (ADH, oxytocin from hypothalamic neurons).',facts:[]},
+  thymus:{name:'Thymus',sys:'lymphatic',next:'st:thymus',desc:'T-cell education (positive and negative selection). Largest in childhood, involutes in adults.',facts:[]},
+  nodes:{name:'Lymph nodes',sys:'lymphatic',next:'st:lymphnode',desc:'≈ 600 nodes filter lymph; cervical, axillary and inguinal groups shown.',facts:[]},
+  skeleton:{name:'Skeleton',sys:'skeletal',next:'st:bone',desc:'206 bones in adults. Stores 99% of body calcium and 85% of phosphate; marrow makes ≈ 200 billion red cells per day.',facts:[]},
+  muscle:{name:'Skeletal muscle',sys:'muscular',next:'st:muscle',desc:'≈ 40% of body mass. Major groups shown: pectoralis, rectus abdominis, deltoid, biceps, quadriceps, gastrocnemius.',facts:[]},
+  skin:{name:'Skin',sys:'skin',next:'st:skin',desc:'Largest organ (≈ 1.8 m²). Barrier, thermoregulation, vitamin D synthesis.',facts:[]},
 };
 
 let R = null;
@@ -46,6 +46,8 @@ function init(host, api){
   host.appendChild(wrap);
   const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  // filmic tone mapping and sRGB output give soft, photographic highlights instead of flat plastic colours
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15; renderer.outputEncoding = THREE.sRGBEncoding;
   wrap.appendChild(renderer.domElement);
   renderer.domElement.style.display = 'block';
   const scene = new THREE.Scene();
@@ -57,12 +59,26 @@ function init(host, api){
   scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 0.85));
   const d1 = new THREE.DirectionalLight(0xffffff, 0.8); d1.position.set(1.5, 3, 2.5); scene.add(d1);
   const d2 = new THREE.DirectionalLight(0xc8d0ff, 0.35); d2.position.set(-2, 1, -2); scene.add(d2);
+  const rim = new THREE.DirectionalLight(0xffe2d6, 0.45); rim.position.set(0, 2, -3); scene.add(rim);
+  // shared procedural surface detail: a fine noise bump map so tissue looks moist and textured, not plastic
+  const bump = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), img = g.createImageData(256, 256);
+    let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const grid = Array.from({length:33}, () => Array.from({length:33}, r));
+    for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++){
+      const gx = x / 8, gy = y / 8, ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy, sm = t => t * t * (3 - 2 * t);
+      const a = grid[iy % 32][ix % 32], b = grid[iy % 32][(ix + 1) % 32], c2 = grid[(iy + 1) % 32][ix % 32], d = grid[(iy + 1) % 32][(ix + 1) % 32];
+      const v = (a + (b - a) * sm(fx)) * (1 - sm(fy)) + (c2 + (d - c2) * sm(fx)) * sm(fy), n = Math.round((v * .75 + r() * .25) * 255), i = (y * 256 + x) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = n; img.data[i + 3] = 255; }
+    g.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t; })();
 
   const root = new THREE.Group(); scene.add(root);
   const meshes = [], byId = {}, bySys = {};
   const V = (x,y,z) => new THREE.Vector3(x,y,z);
   const sysColor = Object.fromEntries(SYSTEMS.map(s => [s[0], s[2]]));
-  function mat(color, op = 1){ return new THREE.MeshStandardMaterial({color, roughness:.55, metalness:.04, transparent: op < 1, opacity: op, depthWrite: op >= 1}); }
+  function mat(color, op = 1){
+    const c = new THREE.Color(color), hsl = {}; c.getHSL(hsl); c.setHSL(hsl.h, hsl.s * .82, hsl.l);   // slightly less saturated, more natural
+    return new THREE.MeshPhysicalMaterial({color:c, roughness:.48, metalness:0, clearcoat:.35, clearcoatRoughness:.35, sheen:.3, sheenRoughness:.6, sheenColor:new THREE.Color(0xffd9d0),
+      bumpMap:bump, bumpScale:.0025, transparent: op < 1, opacity: op, depthWrite: op >= 1}); }
   function add(id, geo, color, p = [0,0,0], r = [0,0,0], sys){
     sys = sys || ORGANS[id]?.sys;
     const m = new THREE.Mesh(geo, mat(color));

@@ -1,7 +1,7 @@
 // Collects every narrated caption (view tours + cell tours) and prints jobs as JSON for narrate.py.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ctx = { window: {}, console }; ctx.globalThis = ctx.window; vm.createContext(ctx);
-for (const f of ['species.js', 'cells-kidney.js', 'cells-other.js', 'tours.js', 'structures.js', 'histology.js', 'speech.js']){
+for (const f of ['species.js', 'cells-kidney.js', 'cells-other.js', 'cells-more.js', 'tours.js', 'structures.js', 'structures-more.js', 'histology.js', 'speech.js']){
   const p = path.join(__dirname, '..', 'js', f); if (!fs.existsSync(p)) continue;
   vm.runInContext(`with (window) { ${fs.readFileSync(p, 'utf8')} }`, Object.assign(ctx, ctx.window));
 }

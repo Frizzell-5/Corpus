@@ -28,11 +28,14 @@ function viewMeta(id){
   if (id.startsWith('cell:')){
     const d = CELLS[id.slice(5)];
     const cr = crumbsFor(id);
-    return {title:d.name, kicker:d.kicker, sub:d.overview.split('. ')[0] + '.', more:d.overview, chips:d.chips || [], fig:`One ${((x) => /^[A-Z]{2}|^[αβ]/.test(x) ? x : x[0].toLowerCase() + x.slice(1))(d.short.replace(/ cell$/,''))} cell between ${d.top.label.split(' ·')[0].toLowerCase()} (top) and ${d.bottom.label.split(' ·')[0].split(' →')[0].toLowerCase()} (bottom)`, crumbs:() => cr, cell:d};
+    return {title:d.name, kicker:d.kicker, sub:d.overview.split('. ')[0] + '.', more:d.overview, chips:d.chips || [], fig:`One ${lc(d.short)}${/(cell|cyte|clast|fibre|SMC)$/i.test(d.short) ? '' : ' cell'} between ${lc(d.top.label.split(' ·')[0])} (top) and ${lc(d.bottom.label.split(' ·')[0].split(' →')[0])} (bottom)`, crumbs:() => cr, cell:d};
   }
   const v = VIEWS[id]; if (v && !v.crumbs) v.crumbs = () => crumbsFor(id);
   return v;
 }
+
+// lower-case the first letter unless the word is an acronym (ECF, SR, ZG…) or a Greek-letter name
+function lc(x){ return /^[A-Z]{2}|^[αβγδ]/.test(x) ? x : x[0].toLowerCase() + x.slice(1); }
 
 // ---------- how to read each figure ----------
 const C_ART = '#d63c3c';
@@ -62,8 +65,8 @@ function figKey(){
     [SW.hand, 'Labels can be hidden, and there is a quiz, in the <b>Explore</b> tab.'],
   ]; }
   if (m.cell){ const d = m.cell; return [
-    [SW.sq('var(--lumen)'), `<b>Top: ${esc(d.top.label.split(' ·')[0])}.</b> ${d.labels ? '' : 'This is the inside of the tube, where urine or secretions flow.'}`],
-    [SW.sq('var(--interst)'), `<b>Bottom: ${esc(d.bottom.label.split(' ·')[0])}.</b> ${d.features?.sr ? 'The calcium store inside the muscle cell.' : 'The blood side of the cell.'}`],
+    [SW.sq('var(--lumen)'), `<b>Top: ${esc(d.top.label.split(' ·')[0])}.</b> ${d.labels ? '' : 'The apical side: the inside of the tube or duct (urine, gut contents, sweat, airway liquid…).'}`],
+    [SW.sq('var(--interst)'), `<b>Bottom: ${esc(d.bottom.label.split(' ·')[0])}.</b> ${d.features?.sr ? (d.features.striated || /muscle|SMC|detrusor/i.test(d.name) ? 'The calcium store inside the muscle cell.' : 'Organelles inside the cell.') : 'The blood side of the cell.'}`],
     [SW.mem, '<b>Pink double line</b> = the cell membrane (a lipid bilayer). Proteins sit in it.'],
     [SW.pump, '<b>Pump</b> (round, ATP): spends energy to push ions uphill.'],
     [SW.carrier, '<b>Carrier</b>: moves two or more things together, or swaps one for another.'],
@@ -102,7 +105,36 @@ const api = {
 };
 
 let cur = {id:null, inst:null, meta:null, mode:'diagram'}, curInfo = null;
+const SPEEDS = [0.1, 0.25, 0.5, 0.75, 1, 1.5, 2];
 let animSpeed = 1, animFrozen = false;
+try { const v = +localStorage.getItem('corpus.speed'); if (SPEEDS.includes(v)) animSpeed = v; } catch(_){}
+// one place that changes animation speed / pause, so the on-stage dock and the sidebar stay in sync
+function setAnim(speed = animSpeed, frozen = animFrozen){
+  animSpeed = speed; animFrozen = frozen;
+  try { localStorage.setItem('corpus.speed', String(speed)); } catch(_){}
+  if (cur.inst){ cur.inst.setSpeed && cur.inst.setSpeed(speed); cur.inst.setPlaying && cur.inst.setPlaying(!frozen); }
+  const sel = $('#aSpd'); if (sel) sel.value = String(speed);
+  const frz = $('#aFrz'); if (frz) frz.checked = frozen;
+  const dock = stage.querySelector('.spdock'); if (!dock) return;
+  dock.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === speed)));
+  const pb = dock.querySelector('.sp-play'); pb.innerHTML = frozen ? ICON.play : ICON.pause; pb.setAttribute('aria-label', frozen ? 'Play animation' : 'Pause animation');
+}
+const fmtSpeed = v => (v < 1 ? String(v).replace(/^0/, '') : String(v)) + '×';
+function renderSpeedDock(){
+  if (!cur.inst || !cur.inst.setSpeed || cur.mode === 'histo') return;
+  const d = document.createElement('div'); d.className = 'spdock' + (cur.id.startsWith('cell:') ? ' top' : ''); d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Animation speed');
+  d.innerHTML = `<button type="button" class="sp-play"></button><span class="sp-l">Speed</span>${SPEEDS.map(v => `<button type="button" data-s="${v}" aria-label="${v} times speed">${fmtSpeed(v)}</button>`).join('')}`;
+  d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('sp-play')) setAnim(animSpeed, !animFrozen); else setAnim(+b.dataset.s, false); });
+  stage.appendChild(d); setAnim();
+}
+// keyboard: [ slower, ] faster, \ pause
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,select,textarea')) return;
+  const i = SPEEDS.indexOf(animSpeed);
+  if (e.key === '[') setAnim(SPEEDS[Math.max(0, i - 1)], false);
+  else if (e.key === ']') setAnim(SPEEDS[Math.min(SPEEDS.length - 1, i + 1)], false);
+  else if (e.key === '\\') setAnim(animSpeed, !animFrozen);
+});
 
 function go(id, opts = {}){
   if (!id) return;
@@ -153,8 +185,7 @@ function mount(id, mode, opts = {}){
   else if (id === 'library') cur.inst = mountLibrary();
   else if (id.startsWith('st:')) cur.inst = StructViews.mount(stage, id.slice(3), api);
   else if (id.startsWith('cell:')) cur.inst = CellEngine.mount(stage, meta.cell, Object.assign({}, api, {modsChanged: renderCellCtl}));
-  cur.inst.setSpeed && cur.inst.setSpeed(animSpeed);
-  cur.inst.setPlaying && cur.inst.setPlaying(!animFrozen);
+  renderSpeedDock(); setAnim();
   renderHead(); renderCrumbs(); renderSbar(); renderPlayer(); renderFigKey(); renderInfo(null); renderCtl();
   setTab('guide');
   if (cur.instKind === 'body'){ if (opts.organ) setTimeout(() => cur.inst.select(opts.organ), 30); else if (cur.inst.st.sel) cur.inst.select(null, false); }
@@ -261,14 +292,14 @@ function renderPlayer(){
     <div class="voicebar" id="vbar"><span class="wave"><i></i><i></i><i></i><i></i></span><span id="vtxt"></span></div>
     <div class="row" style="margin-top:10px;gap:14px">
       <label class="tog"><input type="checkbox" id="tNar" ${tour.narrate?'checked':''}> Narration</label>
-      <label class="tog">Animation speed <select class="sm" id="aSpd">${[0.25,0.5,1,2].map(v => `<option value="${v}" ${v===animSpeed?'selected':''}>${v}×</option>`).join('')}</select></label>
+      <label class="tog">Animation speed <select class="sm" id="aSpd">${SPEEDS.map(v => `<option value="${v}" ${v===animSpeed?'selected':''}>${fmtSpeed(v)}</option>`).join('')}</select></label>
       <label class="tog"><input type="checkbox" id="aFrz" ${animFrozen?'checked':''}> Pause animation</label></div>`;
   $('#tPrev').onclick = () => showStep(tour.i - 1, true);
   $('#tNext').onclick = () => showStep(tour.i + 1, true);
   $('#tPlay').onclick = () => tour.playing ? stopTour() : startTour();
   $('#tNar').onchange = e => { tour.narrate = e.target.checked; try { localStorage.setItem('corpus.narrate', tour.narrate ? '1' : '0'); } catch(_){} if (!tour.narrate) Narrator.stop(); voiceText(); };
-  $('#aSpd').onchange = e => { animSpeed = +e.target.value; cur.inst.setSpeed && cur.inst.setSpeed(animSpeed); };
-  $('#aFrz').onchange = e => { animFrozen = e.target.checked; cur.inst.setPlaying && cur.inst.setPlaying(!animFrozen); };
+  $('#aSpd').onchange = e => setAnim(+e.target.value, false);
+  $('#aFrz').onchange = e => setAnim(animSpeed, e.target.checked);
   showStep(0, false, true);
 }
 function voiceText(){

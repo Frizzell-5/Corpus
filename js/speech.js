@@ -43,6 +43,10 @@ const PHRASES = [
   [/\b([TLC])(\d+)–([TLC])(\d+)\b/g, '$1 $2 to $3 $4'], [/\bDCT\b/g, 'D-C-T'], [/\bSR(’s|'s)?\b/g, 'sarcoplasmic reticulum$1'], [/\btype IV\b/g, 'type four'], [/\bType II\b/g, 'Type two'], [/\btype II\b/g, 'type two'],
   [/\bType I\b/g, 'Type one'], [/\bNSAIDs\b/g, 'N-sayds'], [/\bACE\b/g, 'ace'], [/\bCO poisoning/g, 'carbon monoxide poisoning'], [/\bPT\b/g, 'proximal tubule'], [/\bE2\b/g, 'E 2'],
   [/\bBK\b/g, 'B-K'], [/\bQT\b/g, 'Q-T'], [/\bUGT1A1\b/g, 'U-G-T 1-A-1'], [/\bSLC26A6\b/g, 'S-L-C 26-A-6'], [/\bGLUT(\d*)\b/g, 'glute $1'], [/\bT([34])\b/g, 'T $1'], [/\bB12\b/g, 'B 12'],
+  [/\bSMCT(\d)\b/g, 'S-M-C-T $1'], [/\bMCT(\d)\b/g, 'M-C-T $1'], [/\bDRA\b/g, 'D-R-A'], [/IP₃/g, 'I-P-3'], [/\bP2X(\d)\b/g, 'P-2-X $1'], [/\bAT1\b/g, 'A-T-1'],
+  [/\bClC-(\d)\b/g, 'C-L-C $1'], [/\bCav1\.1\b/g, 'cav one-one'], [/\bCav3\.2\b/g, 'cav three-two'], [/\bNav1\.4\b/g, 'nav one-four'], [/\bRyR1\b/g, 'ryanodine receptor 1'],
+  [/\bRyRs?\b/g, 'ryanodine receptors'], [/\bSERCA1\b/g, 'serca 1'], [/\bsGC\b/g, 'soluble guanylyl cyclase'], [/\bcGMP\b/g, 'cyclic G-M-P'], [/\bPDE5\b/g, 'P-D-E 5'], [/\bKCNJ(\d)\b/g, 'K-C-N-J $1'],
+  [/\bACTH\b/g, 'A-C-T-H'], [/\bMHC\b/g, 'M-H-C'], [/\bStAR\b/g, 'star'], [/\bGC-C\b/g, 'G-C-C'], [/α(\d)/g, 'alpha $1'], [/β(\d)/g, 'beta $1'],
   [/α-/g, 'alpha '], [/β-/g, 'beta '], [/α/g, 'alpha'], [/β/g, 'beta'], [/δ/g, 'delta'], [/\bHb\b/g, 'hemoglobin'], [/µm/g, 'micrometres'],
   // British spellings the US-trained voice stumbles on
   [/haem/g, 'hem'], [/Haem/g, 'Hem'], [/oedema/g, 'edema'], [/aemia/g, 'emia'], [/oesophag/g, 'esophag'], [/Oesophag/g, 'Esophag'],
