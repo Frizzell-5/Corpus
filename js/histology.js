@@ -698,14 +698,24 @@ const MAP = {
   'st:thyroid':['thyroid'], 'st:follicle':['thyroid'], 'cell:thyrocyte':['thyroid'],
   'st:cns':['nerve'], 'st:neuron':['nerve'], neuron:['nerve'],
 };
+window.HISTO_MAP = MAP;
 
 // ======================================================================
 //   VIEWER
 // ======================================================================
-let curKey = null, curView = null;
+let curKey = null, curView = null, curFeat = [], curPhoto = null;
+const LIC = {'CC0':'https://creativecommons.org/publicdomain/zero/1.0/', 'Public domain':'https://creativecommons.org/publicdomain/mark/1.0/', 'CC BY 2.0':'https://creativecommons.org/licenses/by/2.0/', 'CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/', 'CC BY-SA 2.0':'https://creativecommons.org/licenses/by-sa/2.0/', 'CC BY-SA 3.0':'https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 4.0':'https://creativecommons.org/licenses/by-sa/4.0/'};
+let HM = null;
+function hmode(){ if (HM) return HM; try { return localStorage.getItem('corpus.hmode') || 'photo'; } catch(_){ return 'photo'; } }
+// photo for this slide, if one exists and the reader hasn't chosen the drawing
+function photoFor(key){ const P = (window.HISTO_PHOTO || {})[key], H = HISTO[key]; return P && (!H.draw || hmode() === 'photo') ? P : null; }
+function credit(P, long){ const [file, who, lic] = P.credit, page = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replace(/ /g, '_'));
+  return long ? `Photo: <a href="${page}" target="_blank" rel="noopener">${esc(file)}</a> by ${esc(who)}, ${LIC[lic] ? `<a href="${LIC[lic]}" target="_blank" rel="noopener">${esc(lic)}</a>` : esc(lic)}, via Wikimedia Commons. Cropped and resized for Corpus${/SA/.test(lic) ? '; this version is shared under the same licence' : ''}.`
+    : `Real micrograph · <a href="${page}" target="_blank" rel="noopener">${esc(who.length > 34 ? who.split(',')[0] + ' et al.' : who)} · ${esc(lic)}</a>`; }
 function render(key){
   const H = HISTO[key]; K = H.pas ? PAS : HE; seed = H.seed;
   const pins = {};
+  if (!H.draw) return {art:'', pins};
   const art = H.draw((id, x, y) => { if (!pins[id]) pins[id] = [Math.max(26, Math.min(974, x)), Math.max(26, Math.min(614, y))]; });
   return {art, pins};
 }
@@ -713,41 +723,50 @@ function mount(stage, viewId, api, slideKey){
   const list = MAP[viewId] || [];
   const key = list.includes(slideKey) ? slideKey : (slideKey && HISTO[slideKey] ? slideKey : list[0]);
   curKey = key; curView = viewId;
-  const H = HISTO[key];
-  const {art, pins} = render(key);
-  const FE = {}; H.features.forEach(([id, label, desc], i) => FE[id] = {id, label, desc, n: i + 1});
+  const H = HISTO[key], P = curPhoto = photoFor(key);
+  const FH = P ? Math.round(1000 * P.h / P.w) : 640, MINW = P ? 280 : 160;
+  let {art, pins} = P ? {art:'', pins:{}} : render(key);
+  const feats = curFeat = P ? [...H.features.filter(f => P.pins[f[0]]), ...(P.extra || [])] : H.features;
+  if (P){
+    Object.entries(P.pins).forEach(([id, [x, y]]) => pins[id] = [Math.max(26, Math.min(974, x)), Math.max(26, Math.min(FH - 26, y))]);
+    // invisible hit areas over each structure (largest first, so small ones stay clickable)
+    art = `<image href="${P.src}" width="1000" height="${FH}" preserveAspectRatio="none"/>` + Object.entries(P.pins).filter(([, p]) => p[2]).sort((a, b) => b[1][2] - a[1][2]).map(([id, [x, y, r]]) => `<circle class="hreg" data-f="${id}" cx="${x}" cy="${y}" r="${r}"/>`).join('');
+  }
+  const FE = {}; feats.forEach(([id, label, desc], i) => FE[id] = {id, label, desc, n: i + 1});
+  const tour = P ? (P.tour || H.tour.filter(s => (s.focus || []).every(id => pins[id]))) : H.tour;
   let showLabels = true; try { showLabels = localStorage.getItem('corpus.hlabels') !== '0'; } catch(_){}
   const wrap = document.createElement('div'); wrap.className = 'view histo';
-  wrap.innerHTML = `<div class="slide"><svg viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(H.fig)}">
+  wrap.innerHTML = `<div class="slide"><svg viewBox="0 0 1000 ${FH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(H.fig)}">
       <defs><filter id="hTex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="4"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .25  0 0 0 0 .45  0 0 0 .09 0"/></filter>
       <radialGradient id="hVig" cx=".5" cy=".5" r=".75"><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#3a1030" stop-opacity=".18"/></radialGradient></defs>
-      <clipPath id="hClip"><rect width="1000" height="640"/></clipPath><g class="hart" clip-path="url(#hClip)">${art}</g><rect width="1000" height="640" filter="url(#hTex)" pointer-events="none"/><rect width="1000" height="640" fill="url(#hVig)" pointer-events="none"/>
+      <clipPath id="hClip"><rect width="1000" height="${FH}"/></clipPath><g class="hart" clip-path="url(#hClip)">${art}</g>${P ? '' : '<rect width="1000" height="640" filter="url(#hTex)" pointer-events="none"/><rect width="1000" height="640" fill="url(#hVig)" pointer-events="none"/>'}
       <g class="hpins"></g></svg></div>
-    <div class="hbar"><span class="stain">${esc(H.stain)} · ${esc(H.mag)}</span><span class="note">Drawn illustration of the typical appearance, not a photograph</span></div>
+    <div class="hbar"><span class="stain">${esc(P && P.stain || H.stain)} · ${esc(P && P.mag || H.mag)}</span><span class="note">${P ? credit(P) : 'Drawn illustration of the typical appearance, not a photograph'}</span></div>
     <div class="hzoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="reset" aria-label="Reset view">⟲</button></div>
     <div class="hscale"><i></i><span></span></div>`;
   stage.appendChild(wrap);
   const svg = wrap.querySelector('svg'), pinsG = svg.querySelector('.hpins');
   // pins: numbered markers with name tags, kept the same on-screen size at any zoom
-  pinsG.innerHTML = H.features.map(([id, label], i) => { const p = pins[id]; if (!p) return ''; const right = p[0] < 760; const short = label.replace(/\s*\(.*?\)/g, '');
+  pinsG.innerHTML = feats.map(([id, label], i) => { const p = pins[id]; if (!p) return ''; const right = p[0] < 760; const short = label.replace(/\s*\(.*?\)/g, '');
     return `<g class="hpin" data-f="${id}" data-x="${p[0]}" data-y="${p[1]}" tabindex="0" role="button" aria-label="${i + 1}. ${esc(label)}"><g class="pk"><circle r="12" class="pc"/><text y="4.5" text-anchor="middle" class="pn">${i + 1}</text>
       <g class="ptag" transform="translate(${right ? 18 : -18} 0)"><rect x="${right ? 0 : -(short.length * 7 + 16)}" y="-12" width="${short.length * 7 + 16}" height="24" rx="12"/><text x="${right ? 8 : -8}" y="4.5" text-anchor="${right ? 'start' : 'end'}">${esc(short)}</text></g></g></g>`; }).join('');
   pinsG.classList.toggle('nolab', !showLabels);
   // pan & zoom
-  const vb = {x:0, y:0, w:1000, h:640}; let anim = 0;
-  const clamp = () => { vb.w = Math.max(160, Math.min(1000, vb.w)); vb.h = vb.w * .64; vb.x = Math.max(0, Math.min(1000 - vb.w, vb.x)); vb.y = Math.max(0, Math.min(640 - vb.h, vb.y)); };
+  const vb = {x:0, y:0, w:1000, h:FH}; let anim = 0;
+  const clamp = () => { vb.w = Math.max(MINW, Math.min(1000, vb.w)); vb.h = vb.w * FH / 1000; vb.x = Math.max(0, Math.min(1000 - vb.w, vb.x)); vb.y = Math.max(0, Math.min(FH - vb.h, vb.y)); };
   function apply(){
     clamp(); svg.setAttribute('viewBox', `${f1(vb.x)} ${f1(vb.y)} ${f1(vb.w)} ${f1(vb.h)}`);
-    const k = vb.w / 1000;
+    const r = svg.getBoundingClientRect(), k = r.width ? Math.max(vb.w / r.width, vb.h / r.height) : vb.w / 1000; // svg units per screen pixel, so pins keep their size
     pinsG.querySelectorAll('.hpin').forEach(g => g.firstElementChild.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${f1(k * 1.05)})`));
+    if (P){ wrap.querySelector('.hscale span').textContent = `zoom ${f1(1000 / vb.w)}×`; return; }
     // scale bar: choose a round number of micrometres about 110 screen pixels long
-    const r = svg.getBoundingClientRect(), pxPerUnit = Math.min(r.width / vb.w, r.height / vb.h) || 1, umPerPx = H.um / pxPerUnit;
+    const pxPerUnit = Math.min(r.width / vb.w, r.height / vb.h) || 1, umPerPx = H.um / pxPerUnit;
     const nice = [5, 10, 20, 25, 50, 100, 200, 250, 500].find(v => v / umPerPx > 70) || 500;
     wrap.querySelector('.hscale i').style.width = f1(nice / umPerPx) + 'px';
     wrap.querySelector('.hscale span').textContent = `${nice} µm · zoom ${f1(1000 / vb.w)}×`;
   }
-  function zoomAt(f, cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2){ const nw = Math.max(160, Math.min(1000, vb.w * f)); vb.x = cx - (cx - vb.x) * nw / vb.w; vb.y = cy - (cy - vb.y) * nw / vb.w; vb.w = nw; apply(); }
-  function flyTo(x, y, w){ cancelAnimationFrame(anim); const a = {...vb}, b = {w, x: x - w / 2, y: y - w * .32}, t0 = performance.now();
+  function zoomAt(f, cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2){ const nw = Math.max(MINW, Math.min(1000, vb.w * f)); vb.x = cx - (cx - vb.x) * nw / vb.w; vb.y = cy - (cy - vb.y) * nw / vb.w; vb.w = nw; apply(); }
+  function flyTo(x, y, w){ cancelAnimationFrame(anim); const a = {...vb}, b = {w, x: x - w / 2, y: y - w * FH / 2000}, t0 = performance.now();
     const step = now => { const u = Math.min(1, (now - t0) / 600), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; vb.w = a.w + (b.w - a.w) * e; vb.x = a.x + (b.x - a.x) * e; vb.y = a.y + (b.y - a.y) * e; apply(); if (u < 1) anim = requestAnimationFrame(step); }; anim = requestAnimationFrame(step); }
   const toSvg = e => { const r = svg.getBoundingClientRect(), s = Math.max(vb.w / r.width, vb.h / r.height); const ox = (r.width - vb.w / s) / 2, oy = (r.height - vb.h / s) / 2; return [vb.x + (e.clientX - r.left - ox) * s, vb.y + (e.clientY - r.top - oy) * s]; };
   svg.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = toSvg(e); zoomAt(Math.exp(e.deltaY * .0015), x, y); }, {passive:false});
@@ -761,12 +780,12 @@ function mount(stage, viewId, api, slideKey){
     if (moved){ vb.x = drag.vx - dx * s; vb.y = drag.vy - dy * s; apply(); } });
   const up = e => { ptrs.delete(e.pointerId); if (!ptrs.size){ drag = null; svg.classList.remove('grab'); } };
   svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
-  wrap.querySelector('.hzoom').addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; if (b.dataset.z === 'reset'){ flyTo(500, 320, 1000); } else zoomAt(b.dataset.z === 'in' ? .7 : 1.4); });
+  wrap.querySelector('.hzoom').addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; if (b.dataset.z === 'reset'){ flyTo(500, FH / 2, 1000); } else zoomAt(b.dataset.z === 'in' ? .7 : 1.4); });
   // selection
   const fAt = e => { const g = e.target.closest('[data-f]'); return g && FE[g.dataset.f] ? g.dataset.f : null; };
   let quiz = null, sel = null;
   function highlight(id){ pinsG.querySelectorAll('.hpin').forEach(g => { g.classList.toggle('on', g.dataset.f === id); g.classList.toggle('dim', !!id && g.dataset.f !== id); }); svg.querySelectorAll('.hart [data-f]').forEach(g => g.classList.toggle('hl', g.dataset.f === id)); }
-  const card = f => ({kicker:`${H.title} · structure ${f.n} of ${H.features.length}`, title:f.label, html:`<p>${f.desc}</p><div class="go"><button class="btn ghost" data-go="${viewId}" data-mode="diagram">See the diagram →</button></div>`});
+  const card = f => ({kicker:`${H.title} · structure ${f.n} of ${feats.length}`, title:f.label, html:`<p>${f.desc}</p><div class="go"><button class="btn ghost" data-go="${viewId}" data-mode="diagram">See the diagram →</button></div>`});
   function select(id, fly){ const f = FE[id]; if (!f) return; sel = id; highlight(id); api.select(card(f)); if (fly && pins[id]) flyTo(pins[id][0], pins[id][1], 520); }
   svg.addEventListener('click', e => { if (moved) return; const id = fAt(e); if (quiz){ if (id) answer(id); return; } if (id) select(id); else { highlight(null); } });
   svg.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && fAt(e)){ e.preventDefault(); select(fAt(e), true); } });
@@ -779,10 +798,11 @@ function mount(stage, viewId, api, slideKey){
   function endQuiz(){ quiz = null; pinsG.style.display = ''; highlight(null); api.select(null); }
   const ro = new ResizeObserver(() => apply()); ro.observe(wrap);
   apply();
+  if (P) wrap.querySelector('.hscale i').style.display = 'none';
   return {
-    tour: H.tour,
+    tour,
     destroy(){ ro.disconnect(); cancelAnimationFrame(anim); wrap.remove(); api.tip(null); },
-    focus(ids){ const id = ids && ids[0]; if (id && FE[id]){ highlight(id); if (pins[id]) flyTo(pins[id][0], pins[id][1], 560); } else { highlight(null); flyTo(500, 320, 1000); } },
+    focus(ids){ const id = ids && ids[0]; if (id && FE[id]){ highlight(id); if (pins[id]) flyTo(pins[id][0], pins[id][1], 560); } else { highlight(null); flyTo(500, FH / 2, 1000); } },
     selectById(id){ select(id, true); },
     setLabels(v){ showLabels = v; pinsG.classList.toggle('nolab', !v); },
     quiz: ask,
@@ -791,9 +811,12 @@ function mount(stage, viewId, api, slideKey){
 window.HistoUI = {
   slidesFor: id => MAP[id] || [],
   mount(stage, viewId, api, slide){ const inst = mount(stage, viewId, api, slide); window.HistoUI._inst = inst; return inst; },
-  meta(){ const H = HISTO[curKey]; return {kicker:`${H.stain} · ${H.mag}`, title:H.title, sub:H.sub, fig:H.fig}; },
-  tour(){ return HISTO[curKey].tour; },
-  figKey(SW){ const H = HISTO[curKey]; return [
+  meta(){ const H = HISTO[curKey], P = curPhoto; return {kicker:`${P && P.stain || H.stain} · ${P && P.mag || H.mag}`, title:H.title, sub:P && P.sub || H.sub, fig:P ? P.fig : H.fig}; },
+  tour(){ return HistoUI._inst ? HistoUI._inst.tour : HISTO[curKey].tour; },
+  figKey(SW){ const H = HISTO[curKey], P = curPhoto;
+    const pin = [`<svg viewBox="0 0 30 22"><circle cx="15" cy="11" r="9" fill="var(--hema)"/><text x="15" y="15" font-size="11" text-anchor="middle" fill="#fff" font-weight="700">1</text></svg>`, '<b>Numbered pins</b> mark each structure. Click a pin, or the tissue around it, for details.'];
+    if (P) return [...(P.key || []).map(([c, t]) => [SW.sq(c), t]), pin, [SW.hand, '<b>Scroll or pinch</b> to zoom, <b>drag</b> to move around.']];
+    return [
     [SW.dot('#4a2b7c'), H.pas ? '<b>Dark blue dots</b> are nuclei (haematoxylin counterstain).' : '<b>Purple dots</b> are cell nuclei. Haematoxylin stains DNA and RNA purple-blue.'],
     [SW.sq('#e48fb6'), H.pas ? '<b>Magenta lines</b> are basement membranes and other sugar-rich material (PAS-positive).' : '<b>Pink</b> is cytoplasm, muscle and collagen. Eosin stains proteins pink.'],
     [SW.sq('#fdf8fa'), '<b>White</b> spaces are empty in life or lost in processing: lumens, air, fat.'],
@@ -802,14 +825,15 @@ window.HistoUI = {
     [SW.hand, '<b>Scroll or pinch</b> to zoom, <b>drag</b> to move around. The scale bar updates as you zoom.'],
   ]; },
   controls(el){
-    const H = HISTO[curKey], list = MAP[curView] || [], inst = HistoUI._inst;
+    const H = HISTO[curKey], P = curPhoto, list = MAP[curView] || [], inst = HistoUI._inst, both = (window.HISTO_PHOTO || {})[curKey] && H.draw;
     let lab = true; try { lab = localStorage.getItem('corpus.hlabels') !== '0'; } catch(_){}
     el.innerHTML = (list.length > 1 ? `<h3>Slides for this level</h3><div class="mods">${list.map(k => `<button class="mod" data-kind="state" data-slide="${k}" aria-pressed="${k === curKey}">${esc(HISTO[k].title)}</button>`).join('')}</div>` : '') +
-      `<h3>Structures on this slide</h3><ol class="hlist">${H.features.map(([id, label]) => `<li><button type="button" data-feat="${id}">${esc(label)}</button></li>`).join('')}</ol>
-      <h3>Display</h3><label class="tog"><input type="checkbox" id="hLab" ${lab ? 'checked' : ''}> Show structure names next to the numbers</label>
+      `<h3>Structures on this slide</h3><ol class="hlist">${curFeat.map(([id, label]) => `<li><button type="button" data-feat="${id}">${esc(label)}</button></li>`).join('')}</ol>
+      <h3>Display</h3>${both ? `<div class="seg2" role="group" aria-label="Slide image" style="margin-bottom:10px"><button type="button" data-hm="photo" aria-pressed="${!!P}">Photo</button><button type="button" data-hm="drawing" aria-pressed="${!P}">Drawing</button></div><p class="empty" style="margin:0 0 10px">${P ? 'The drawing is a simplified guide with every structure in one field.' : 'Switch to the photo to see a real section.'}</p>` : ''}<label class="tog"><input type="checkbox" id="hLab" ${lab ? 'checked' : ''}> Show structure names next to the numbers</label>
       <h3>Test yourself</h3><button class="btn ghost" id="hQuiz">Quiz: find the structure</button>
       <h3>When it goes wrong</h3><div class="moddesc">${(H.path || []).map(([t, d]) => `<div data-kind="disease"><b>${esc(t)}.</b> ${esc(d)}</div>`).join('')}</div>
-      <p class="empty" style="margin-top:14px">These slides are drawn by the app to show the typical appearance and proportions. Real sections vary in stain intensity and plane of cut.</p>`;
+      <p class="empty" style="margin-top:14px">${P ? credit(P, true) : 'This slide is drawn by the app to show the typical appearance and proportions. Real sections vary in stain intensity and plane of cut.'}</p>`;
+    el.querySelectorAll('[data-hm]').forEach(b => b.onclick = () => { HM = b.dataset.hm; try { localStorage.setItem('corpus.hmode', HM); } catch(_){} CorpusApp.mount(curView, 'histo', {slide: curKey}); });
     el.querySelectorAll('[data-slide]').forEach(b => b.onclick = () => CorpusApp.mount(curView, 'histo', {slide: b.dataset.slide}));
     el.querySelectorAll('[data-feat]').forEach(b => b.onclick = () => inst.selectById(b.dataset.feat));
     el.querySelector('#hLab').onchange = e => { try { localStorage.setItem('corpus.hlabels', e.target.checked ? '1' : '0'); } catch(_){} inst.setLabels(e.target.checked); };

@@ -1,7 +1,7 @@
 // Collects every narrated caption (view tours + cell tours) and prints jobs as JSON for narrate.py.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ctx = { window: {}, console }; ctx.globalThis = ctx.window; vm.createContext(ctx);
-for (const f of ['species.js', 'cells-kidney.js', 'cells-other.js', 'cells-more.js', 'tours.js', 'structures.js', 'structures-more.js', 'histology.js', 'speech.js']){
+for (const f of ['species.js', 'cells-kidney.js', 'cells-other.js', 'cells-more.js', 'tours.js', 'structures.js', 'structures-more.js', 'histology.js', 'histo-photos.js', 'speech.js']){
   const p = path.join(__dirname, '..', 'js', f); if (!fs.existsSync(p)) continue;
   vm.runInContext(`with (window) { ${fs.readFileSync(p, 'utf8')} }`, Object.assign(ctx, ctx.window));
 }
@@ -10,5 +10,6 @@ const add = steps => (steps || []).forEach(st => { const k = S.keyFor(st.text); 
 Object.values(W.TOURS).forEach(add);
 Object.values(W.CELLS).forEach(c => add(c.tour));
 Object.values(W.HISTO || {}).forEach(h => add(h.tour));
+Object.values(W.HISTO_PHOTO || {}).forEach(p => add(p.tour));
 Object.values(W.STRUCT || {}).forEach(d => add(d.tour));
 process.stdout.write(JSON.stringify([...jobs.values()], null, 1));

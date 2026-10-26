@@ -13,6 +13,7 @@ sed "s/__VERSION__/$VER/" sw.js > dist/sw.js
 TMP=$(mktemp -d); STAGE="$TMP/Corpus"; mkdir -p "$STAGE"
 python3 scripts/make_app.py atlas.html "$STAGE/Corpus.html" --offline
 cp -R js vendor icons audio "$STAGE/"
+mkdir -p "$STAGE/assets" && cp -R assets/histo "$STAGE/assets/"
 sed "s/__VERSION__/$VER/" scripts/README-offline.txt > "$STAGE/README.txt"
 (cd "$TMP" && zip -qr "Corpus-$VER.zip" Corpus)
 cp "$TMP/Corpus-$VER.zip" dist/download/

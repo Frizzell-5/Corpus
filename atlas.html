@@ -251,6 +251,9 @@ svg text{font-family:var(--font-b)}
 .histo svg.grab{cursor:grabbing}
 .histo .hart [data-f]{cursor:pointer}
 .histo .hart [data-f].hl{filter:drop-shadow(0 0 3px #fff) brightness(1.08)}
+.histo .hart .hreg{fill:transparent}
+.histo .hart .hreg.hl{fill:#ffffff1a;stroke:#fff;stroke-width:3;stroke-dasharray:10 7;filter:none}
+.hbar .note a{pointer-events:auto;color:inherit;text-decoration:underline;text-decoration-color:#ffffff66}
 .hpin{cursor:pointer}
 .hpin .pc{fill:#3b2f86;stroke:#fff;stroke-width:2.5}
 .hpin .pn{fill:#fff;font-size:12px;font-weight:700;font-family:var(--font-m)}
@@ -355,6 +358,7 @@ svg text{font-family:var(--font-b)}
 <script src="js/structures.js"></script>
 <script src="js/structures-more.js"></script>
 <script src="js/histology.js"></script>
+<script src="js/histo-photos.js"></script>
 <script src="js/cellview.js"></script>
 <script src="js/body3d.js"></script>
 <script src="js/kidney.js"></script>
