@@ -40,8 +40,18 @@ const ORGANS = {
 
 let R = null;
 
+// Use the full BodyParts3D model when it can load (served over http); fall back to the schematic body otherwise.
+let active = null;
 function init(host, api){
-  if (R){ host.appendChild(R.wrap); R.api = api; R.resize(); R.running = true; return R; }
+  if (window.Anatomy3D && Anatomy3D.supported() && active !== 'schematic'){
+    active = 'model';
+    return Anatomy3D.init(host, api, ORGANS, failed => { active = 'schematic'; Object.assign(failed, initProcedural(host, failed.api), {failed:true}); });
+  }
+  active = 'schematic';
+  return initProcedural(host, api);
+}
+function initProcedural(host, api){
+  if (R){ host.appendChild(R.wrap); try { R.wrap.getAnimations().forEach(a => { if (a.effect && a.effect.getComputedTiming().fill === 'forwards') a.cancel(); }); } catch(_){} R.wrap.style.pointerEvents = ''; R.wrap.style.transformOrigin = '';  R.api = api; R.resize(); R.running = true; return R; }
   const wrap = document.createElement('div'); wrap.className = 'view';
   host.appendChild(wrap);
   const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
@@ -322,6 +332,6 @@ function init(host, api){
   resize(); frame();
   return R;
 }
-function detach(){ if (R){ R.running = false; R.wrap.remove(); R.api.tip(null); } }
+function detach(){ if (active === 'model'){ Anatomy3D.detach(); return; } if (R){ R.running = false; R.wrap.remove(); R.api.tip(null); } }
 window.Body3D = { init, detach, ORGANS, SYSTEMS };
 })();

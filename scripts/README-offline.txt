@@ -5,7 +5,8 @@ To open: double-click Corpus.html. It runs in any modern browser (Chrome, Edge, 
 with no installation and no internet connection.
 
 Without internet the page uses your system fonts instead of the web fonts. Everything else,
-including the 3D body, works offline.
+including a 3D body, works offline. (The website uses the full BodyParts3D anatomy model;
+this offline copy uses a lighter schematic body because browsers block loading the model from a file.)
 
 Contents
   Corpus.html   the atlas

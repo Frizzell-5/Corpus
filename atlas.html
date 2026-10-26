@@ -1,7 +1,7 @@
 <title>Corpus Atlas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 /* Layout: one-screen instrument. Stage (3D / diagram / cell) on the left, a reading column on the right
    that holds the level header, the guided-tour player, the selection card and the level's controls.
@@ -14,22 +14,22 @@
   --t-pump:#d8892b; --t-carrier:#4b3b9c; --t-channel:#1f8a8a; --t-receptor:#a0458f; --t-enzyme:#5f7d2e; --t-vesicle:#8a6d3b;
   --t-pump-d:color-mix(in srgb,var(--t-pump) 68%,black); --t-carrier-d:color-mix(in srgb,var(--t-carrier) 68%,black); --t-channel-d:color-mix(in srgb,var(--t-channel) 68%,black); --t-receptor-d:color-mix(in srgb,var(--t-receptor) 68%,black); --t-enzyme-d:color-mix(in srgb,var(--t-enzyme) 68%,black); --t-vesicle-d:color-mix(in srgb,var(--t-vesicle) 68%,black);
   --zone-c:#fbe9d6; --zone-o:#f8d9b8; --zone-i:#f3c493; --zone-im:#eaa970;
-  --font-d:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-b:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-d:"Inter", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --font-b:"Inter", "SF Pro Text", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-m:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --r:10px;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#11121b; --panel:#181a27; --panel-2:#20233355; --line:#2c2f44; --fg:#e8e7f2; --muted:#9a9cb8;
-  --hema:#a99cf0; --hema-soft:#2a2650; --eosin:#f07ba3; --eosin-soft:#3a1d2a;
+@media all { :root:not([data-theme="light"]){
+  --bg:#0b0b0c; --panel:#111113; --panel-2:#ffffff0d; --line:#ffffff17; --fg:#ededed; --muted:#8d8d93;
+  --hema:#8f9aff; --hema-soft:#23264a; --eosin:#f07ba3; --eosin-soft:#3a1d2a;
   --ok:#4cc38a; --warn:#e0a84a; --bad:#f07070;
   --cyto:#35202b; --cyto-2:#432836; --mem:#f07ba3; --nuc:#5f53a8; --nuc-2:#8a7de0; --lumen:#16212e; --interst:#211e18; --cap:#4a2228; --mito:#a85e3c; --mito-2:#d08460; --tj:#c9bff7; --ink-on-fill:#151826;
   --t-pump:#e9a24c; --t-carrier:#9c8cf0; --t-channel:#45c2c2; --t-receptor:#d47cc3; --t-enzyme:#9cc25a; --t-vesicle:#c9a56a;
   --zone-c:#2a2119; --zone-o:#3a2a1a; --zone-i:#4b331b; --zone-im:#5e3d1c;
   color-scheme:dark }}
 :root[data-theme="dark"]{
-  --bg:#11121b; --panel:#181a27; --panel-2:#20233355; --line:#2c2f44; --fg:#e8e7f2; --muted:#9a9cb8;
-  --hema:#a99cf0; --hema-soft:#2a2650; --eosin:#f07ba3; --eosin-soft:#3a1d2a;
+  --bg:#0b0b0c; --panel:#111113; --panel-2:#ffffff0d; --line:#ffffff17; --fg:#ededed; --muted:#8d8d93;
+  --hema:#8f9aff; --hema-soft:#23264a; --eosin:#f07ba3; --eosin-soft:#3a1d2a;
   --ok:#4cc38a; --warn:#e0a84a; --bad:#f07070;
   --cyto:#35202b; --cyto-2:#432836; --mem:#f07ba3; --nuc:#5f53a8; --nuc-2:#8a7de0; --lumen:#16212e; --interst:#211e18; --cap:#4a2228; --mito:#a85e3c; --mito-2:#d08460; --tj:#c9bff7; --ink-on-fill:#151826;
   --t-pump:#e9a24c; --t-carrier:#9c8cf0; --t-channel:#45c2c2; --t-receptor:#d47cc3; --t-enzyme:#9cc25a; --t-vesicle:#c9a56a;
@@ -244,6 +244,95 @@ svg text{font-family:var(--font-b)}
 .slab.on .lead{stroke:var(--hema);stroke-width:2}
 .slab.dim{opacity:.35}
 .slab:focus{outline:none}
+/* ---------- 3D anatomy screen (layout modelled on modern anatomy atlases) ---------- */
+.a3{background:#0b0b0c;color:#ededed;--a3card:#161618;--a3line:#ffffff14;--a3muted:#8d8d93;--a3acc:#6f7dff}
+.a3 svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.a3c{position:absolute;inset:0 0 0 288px}
+.a3c canvas{display:block;cursor:grab;touch-action:none}
+.a3l{position:absolute;left:0;top:0;bottom:0;width:288px;border-right:1px solid var(--a3line);padding:14px 16px 12px;display:flex;flex-direction:column;gap:12px;overflow:hidden;z-index:6;background:#0b0b0c}
+.a3s{display:flex;align-items:center;gap:10px;border:1px solid #ffffff1f;border-radius:999px;padding:0 8px 0 14px;height:42px;background:#111113}
+.a3s svg{width:17px;height:17px;flex:none;color:#c9c9cf}
+.a3s input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:14px;color:#ededed}
+.a3s input::placeholder{color:#8d8d93}
+.a3s kbd{font-family:var(--font-m);font-size:11px;color:#8d8d93;border:1px solid #ffffff26;border-radius:6px;padding:1px 6px}
+.a3res{position:absolute;left:16px;right:16px;top:62px;max-height:60%;overflow:auto;background:#151517;border:1px solid #ffffff1f;border-radius:14px;padding:6px;z-index:9;box-shadow:0 18px 50px #000a}
+.a3res button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:9px;cursor:pointer}
+.a3res button:hover{background:#ffffff0f}
+.a3res b{display:block;font-size:13.5px;font-weight:600}
+.a3res small,.a3res p{font-size:12px;color:var(--a3muted);margin:0;padding:6px}
+.a3h{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-m);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#a9a9b0;padding:0 4px}
+.a3h b{font-weight:400;font-size:10px;background:#ffffff12;border-radius:6px;padding:1px 6px;letter-spacing:0}
+.a3cards{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none;margin:0 -16px;padding:0 16px}
+.a3cards::-webkit-scrollbar{display:none}
+.a3card{flex:none;width:96px;height:128px;border:1px solid transparent;background:var(--a3card);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:8px 6px 12px;cursor:pointer;font-size:13px;color:#ededed}
+.a3card:hover{border-color:#ffffff26}
+.a3card .th{width:80px;height:80px;display:grid;place-items:center}
+.a3card .th canvas{width:80px;height:80px;border-radius:10px}
+.a3card .th.none::after{content:"";width:34px;height:34px;border-radius:50%;background:#ffffff10}
+.a3tabs{display:flex;gap:4px;background:#141416;border-radius:999px;padding:4px;flex:none}
+.a3tabs button{flex:1;border:0;background:none;color:#a9a9b0;border-radius:999px;padding:8px 0;cursor:pointer;font-size:13.5px}
+.a3tabs button[aria-selected="true"]{background:#26262a;color:#fff;font-weight:600;box-shadow:inset 0 0 0 1px #ffffff14}
+.a3pane{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+.a3pane > p{margin:2px 4px 12px;color:var(--a3muted);font-size:13.5px;line-height:1.45}
+.a3list{background:var(--a3card);border-radius:16px;padding:4px 14px}
+.a3list > button,.a3list > label{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;text-align:left;padding:13px 0;cursor:pointer;font-size:14px;color:#ededed;border-bottom:1px solid #ffffff0d}
+.a3list > :last-child{border-bottom:0}
+.a3list > button > span:nth-last-child(2),.a3list > label > span{flex:1}
+.a3list > button > svg{width:18px;height:18px;color:#a9a9b0}
+.a3list > button.on{color:#fff}
+.a3list > button.on > svg{color:var(--a3acc)}
+.a3list .rg{width:44px;height:52px;flex:none;border-radius:10px;background:#1f1f22;display:grid;place-items:center;color:#c9c9cf}
+.a3list .rg svg{width:24px;height:36px;stroke:none}
+.a3list .rg > svg[viewBox="0 0 24 24"]{width:18px;height:18px;stroke:currentColor}
+.a3list.sys > label{padding:10px 0}
+.a3list.sys i{width:12px;height:12px;border-radius:4px;flex:none}
+.a3list.sys small{color:var(--a3muted);font-family:var(--font-m);font-size:11px}
+.a3list.sys input{appearance:none;width:34px;height:20px;border-radius:999px;background:#ffffff1f;position:relative;cursor:pointer;flex:none;transition:background .15s}
+.a3list.sys input::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}
+.a3list.sys input:checked{background:var(--a3acc)}
+.a3list.sys input:checked::after{transform:translateX(14px)}
+.a3skin,.a3spread{font-size:13px;color:#c9c9cf}
+.a3skin{margin-top:12px;background:var(--a3card);border-radius:16px;padding:12px 14px}
+.a3skin > div,.a3spread > div{display:flex;justify-content:space-between;margin-bottom:8px}
+.a3skin b,.a3spread b{font-family:var(--font-m);font-weight:400;color:#fff}
+.a3 input[type=range]{width:100%;accent-color:#fff}
+.a3foot{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:none}
+.a3pill{display:inline-flex;align-items:center;gap:8px;border:1px solid #ffffff1f;background:#111113;color:#ededed;border-radius:999px;padding:7px 13px;cursor:pointer;font-size:13px}
+.a3pill svg{width:15px;height:15px}
+.a3pill[aria-pressed="true"]{border-color:var(--a3acc);color:#fff}
+.a3badge{position:absolute;left:300px;top:12px;z-index:5;font-size:13px;color:#a3abff;background:#6f7dff22;border:1px solid #6f7dff33;border-radius:999px;padding:3px 11px;pointer-events:none}
+.a3badge b{font-weight:500}
+.a3zoom{position:absolute;right:14px;top:12px;z-index:5;display:flex;gap:2px;background:#161618;border:1px solid #ffffff14;border-radius:999px;padding:4px}
+.a3zoom button{width:38px;height:34px;border:0;background:none;color:#ededed;border-radius:999px;cursor:pointer;display:grid;place-items:center}
+.a3zoom button:hover{background:#ffffff12}
+.a3zoom svg{width:18px;height:18px}
+.a3gizmo{position:absolute;right:20px;bottom:104px;width:72px;height:72px;border-radius:50%;border:1px solid #ffffff1f;z-index:5}
+.a3gizmo button{position:absolute;width:20px;height:20px;border-radius:50%;border:0;background:none;color:#8d8d93;font-family:var(--font-m);font-size:9.5px;cursor:pointer;padding:0}
+.a3gizmo button.on{background:#ffffff1c;color:#fff}
+.a3bar{position:absolute;left:calc(288px + 50% - 144px);transform:translateX(-50%);bottom:14px;z-index:5;display:flex;align-items:center;gap:22px;background:#141416;border:1px solid #ffffff0f;border-radius:20px;padding:12px 18px;max-width:calc(100% - 320px)}
+.a3seg{display:flex;gap:4px}
+.a3seg button{border:0;background:none;color:#a9a9b0;border-radius:999px;padding:9px 16px;cursor:pointer;font-size:14px;white-space:nowrap}
+.a3seg button[aria-pressed="true"]{background:#26262a;color:#fff;font-weight:600;box-shadow:inset 0 0 0 1px #ffffff14}
+.a3spread{display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:10px;min-width:220px}
+.a3spread > div{grid-column:1/-1}
+.a3spread button{width:30px;height:30px;border-radius:50%;border:0;background:#ffffff10;color:#a9a9b0;cursor:pointer;display:grid;place-items:center}
+.a3spread button svg{width:15px;height:15px}
+.a3load{position:absolute;left:288px;right:0;top:44%;z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px;color:#c9c9cf;font-size:14px;pointer-events:none}
+.a3load i{width:200px;height:3px;border-radius:2px;background:#ffffff14;overflow:hidden}
+.a3load s{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+.a3load small{color:var(--a3muted);font-family:var(--font-m);font-size:11px}
+.a3labels{position:absolute;inset:0 0 0 288px;pointer-events:none;z-index:4;overflow:hidden}
+.a3labels span{position:absolute;transform:translate(-50%,-50%);background:#0b0b0cd0;border:1px solid #ffffff24;color:#fff;font-size:12px;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.linkb{border:0;background:none;padding:0;color:var(--hema);text-decoration:underline;cursor:pointer;font:inherit}
+@media (max-width:860px){
+  .a3l{width:auto;position:absolute;inset:auto 0 0 0;height:34%;border-right:0;border-top:1px solid var(--a3line);gap:8px;padding:10px 12px}
+  .a3l .a3pane > p{display:none}.a3s{height:36px}
+  .a3c,.a3labels{inset:0 0 34% 0}.a3load{left:0}
+  .a3cards,.a3h,.a3foot{display:none}
+  .a3badge{left:12px}.a3gizmo{display:none}
+  .a3bar{left:50%;bottom:calc(34% + 8px);padding:6px 8px;gap:8px;max-width:calc(100% - 16px)}
+  .a3spread{display:none}.a3seg button{padding:7px 10px;font-size:13px}
+}
 /* histology slide viewer */
 .histo{background:#2a1d26}
 .histo .slide{position:absolute;inset:0}
@@ -300,6 +389,7 @@ svg text{font-family:var(--font-b)}
   #app{height:auto;min-height:100%}
   main{display:block}
   #stage{height:64vh;min-height:380px}
+  #stage:has(.a3){height:82vh;min-height:560px}
   aside.side{border-left:0;border-top:1px solid var(--line);overflow:visible}
   .sec{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   header.top{flex-wrap:wrap}
@@ -360,6 +450,7 @@ svg text{font-family:var(--font-b)}
 <script src="js/histology.js"></script>
 <script src="js/histo-photos.js"></script>
 <script src="js/cellview.js"></script>
+<script src="js/anatomy3d.js"></script>
 <script src="js/body3d.js"></script>
 <script src="js/kidney.js"></script>
 <script src="js/heart.js"></script>
