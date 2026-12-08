@@ -2,7 +2,7 @@
 (function(){
 const NS = 'http://www.w3.org/2000/svg';
 function mountNeuron(stage, api){
-  const st = {V:-65, m:0.053, h:0.596, n:0.318, t:0, I:10, dur:1, freq:20, mode:'single', ko:4, temp:6.3, gNaF:1, gKF:1, shift:0, playing:true, speed:1, buf:[], drugs:new Set(), ip:[0, 0], gap:12};
+  const st = {B:0, lido:false, V:-65, m:0.053, h:0.596, n:0.318, t:0, I:10, dur:1, freq:20, mode:'single', ko:4, temp:6.3, gNaF:1, gKF:1, shift:0, playing:true, speed:1, buf:[], drugs:new Set(), ip:[0, 0], gap:12};
   const WIN = 60;   // ms per sweep
   const wrap = document.createElement('div'); wrap.className = 'view';
   wrap.innerHTML = `<svg class="diagram" viewBox="0 0 1000 640" role="img" aria-label="Axon membrane with Na⁺ and K⁺ channels and a live action-potential trace"></svg>`;
@@ -14,12 +14,12 @@ function mountNeuron(stage, api){
   const tx = t => TX0 + (t % WIN) / WIN * (TX1 - TX0);
   const INFO = {
     nav:['Voltage-gated Na⁺ channel (Nav1.x)','Four domains, each with a voltage sensor (S4). Depolarisation opens the activation gate (m) within ≈ 0.1 ms; the inactivation "ball" (h, the IFM motif) closes it about 1 ms later. Inactivation is what makes the absolute refractory period.\n\nDrugs: local anaesthetics (lidocaine, bupivacaine) bind from inside and prefer open/inactivated channels (use-dependence); tetrodotoxin (puffer fish) and saxitoxin plug the outer pore. Disease: SCN9A (Nav1.7) gain → erythromelalgia; loss → congenital insensitivity to pain; SCN1A → Dravet syndrome.'],
-    kv:['Voltage-gated K⁺ channel (delayed rectifier)','Opens slowly (n gate) in response to depolarisation and closes slowly, which repolarises the membrane and causes the after-hyperpolarisation (relative refractory period).\n\nBlocked by tetraethylammonium (TEA) and 4-aminopyridine (dalfampridine, improves walking in multiple sclerosis by prolonging action potentials in demyelinated axons). Disease: KCNQ2/3 → benign familial neonatal seizures; KCNA1 → episodic ataxia type 1.'],
-    leak:['Leak channels & Na⁺/K⁺-ATPase','K2P leak channels set the resting potential close to EK. The pump restores gradients over many spikes; a single action potential moves only ≈ 10⁻¹² mol/cm² of ions.'],
+    kv:['Voltage-gated K⁺ channel (delayed rectifier)','Opens slowly (n gate) in response to depolarisation and closes slowly, which repolarises the membrane and causes the after-hyperpolarisation (relative refractory period).\n\nBlocked by tetraethylammonium (TEA) and 4-aminopyridine (dalfampridine, improves walking in multiple sclerosis by prolonging action potentials in demyelinated axons). Disease: KCNA1 (Kv1.1) → episodic ataxia type 1. Related K⁺ channels: KCNQ2/3 carry the M-current, and their loss causes self-limited familial neonatal epilepsy.'],
+    leak:['Leak channels & Na⁺/K⁺-ATPase','K2P leak channels set the resting potential close to EK. The pump restores gradients over many spikes; a single action potential lets in only a few pmol of Na⁺ per cm² of membrane (≈ 3–4 × 10⁻¹² mol/cm² in the squid axon), a tiny fraction of the cell’s Na⁺.'],
   };
   function drawStatic(){
-    let s = `<rect x="0" y="0" width="1000" height="70" fill="var(--interst)"/><text class="lbl-m" x="12" y="18">EXTRACELLULAR  Na⁺ 145 · K⁺ ${st.ko} mM</text>
-      <rect x="0" y="70" width="1000" height="22" fill="var(--mem)" opacity=".35"/><rect x="0" y="92" width="1000" height="58" fill="var(--cyto)"/><text class="lbl-m" x="12" y="142">AXOPLASM  Na⁺ 12 · K⁺ 140 mM</text>`;
+    let s = `<rect x="0" y="0" width="1000" height="70" fill="var(--interst)"/><text class="lbl-m" x="12" y="18">EXTRACELLULAR  high Na⁺ · [K⁺]o ${st.ko} mM</text>
+      <rect x="0" y="70" width="1000" height="22" fill="var(--mem)" opacity=".35"/><rect x="0" y="92" width="1000" height="58" fill="var(--cyto)"/><text class="lbl-m" x="12" y="142">AXOPLASM  high K⁺ · low Na⁺</text>`;
     [140, 420, 700].forEach((x, i) => s += `<g class="hot" data-id="nav" id="nav${i}" transform="translate(${x} 81)"></g>`);
     [280, 560, 840].forEach((x, i) => s += `<g class="hot" data-id="kv" id="kv${i}" transform="translate(${x} 81)"></g>`);
     s += `<g class="hot" data-id="leak" transform="translate(960 81)"><circle r="14" fill="var(--t-pump)"/><text y="3" text-anchor="middle" font-size="8" font-weight="700" fill="var(--panel)">ATP</text></g>`;
@@ -38,7 +38,8 @@ function mountNeuron(stage, api){
     s += `<text x="${TX0+8}" y="488" font-size="12" font-weight="700" fill="#f2a33a">m (Na⁺ activation)</text><text x="${TX0+160}" y="488" font-size="12" font-weight="700" fill="#e5484d">h (Na⁺ inactivation)</text><text x="${TX0+320}" y="488" font-size="12" font-weight="700" fill="#a77de8">n (K⁺ activation)</text><text class="lbl-m" x="${TX1-6}" y="488" text-anchor="end">gating variables 0–1 · ${WIN} ms sweep</text>`;
     svg.innerHTML = s;
   }
-  function ek(){ return -77 + 25.7 * Math.log(st.ko / 4) * 0.9; }
+  // E_K shifts from the HH value (−77 mV at the reference [K⁺]o) by the Nernst equation at the chosen temperature
+  function ek(){ const rtf = 8.314 * (273.15 + st.temp) / 96485 * 1000; return -77 + rtf * Math.log(st.ko / 4); }
   function channels(){
     const pNa = Math.pow(st.m, 3) * st.h * st.gNaF, pK = Math.pow(st.n, 4) * st.gKF;
     const nav = o => `<rect x="-14" y="-14" width="10" height="28" rx="3" fill="var(--t-channel)"/><rect x="${4 + o*6}" y="-14" width="10" height="28" rx="3" fill="var(--t-channel)"/><circle cx="${-2 + o*3}" cy="${18}" r="5" fill="${st.h < 0.3 ? 'var(--bad)' : 'var(--muted)'}"/>${st.drugs.has('ttx') ? '<path d="M-10 -22 l20 0" stroke="var(--bad)" stroke-width="5"/>' : ''}`;
@@ -51,7 +52,7 @@ function mountNeuron(stage, api){
     const am = Math.abs(Vm + 40) < 1e-6 ? 1 : 0.1*(Vm + 40) / (1 - Math.exp(-(Vm + 40)/10)), bm = 4*Math.exp(-(Vm + 65)/18);
     const ah = 0.07*Math.exp(-(Vm + 65)/20), bh = 1/(1 + Math.exp(-(Vm + 35)/10));
     const an = Math.abs(V + 55) < 1e-6 ? 0.1 : 0.01*(V + 55)/(1 - Math.exp(-(V + 55)/10)), bn = 0.125*Math.exp(-(V + 65)/80);
-    const gNa = 120 * st.gNaF, gK = 36 * st.gKF, EK = ek(), EL = -54.4 + (EK + 77)*0.3;
+    const gNa = 120 * st.gNaF * (st.lido ? 0.85 * (1 - st.B) : 1), gK = 36 * st.gKF, EK = ek(), EL = -54.4 + (EK + 77)*0.3;
     const INa = gNa * m*m*m*h * (V - 50), IK = gK * n*n*n*n * (V - EK), IL = 0.3 * (V - EL);
     return {dV: Iext - INa - IK - IL, dm: phi*(am*(1 - m) - bm*m), dh: phi*(ah*(1 - h) - bh*h), dn: phi*(an*(1 - n) - bn*n), INa, IK};
   }
@@ -67,6 +68,8 @@ function mountNeuron(stage, api){
     while (k-- > 0){
       const I = stim(st.t), d = deriv(st.V, st.m, st.h, st.n, I);
       st.V += h * d.dV; st.m += h * d.dm; st.h += h * d.dh; st.n += h * d.dn; st.t += h;
+      // use-dependent local-anaesthetic block: binds open (m³h) and inactivated (1 − h) channels, unbinds slowly at rest
+      if (st.lido) st.B += h * ((0.5 * st.m * st.m * st.m * st.h + 0.08 * Math.max(0, 0.5 - st.h)) * (1 - st.B) - st.B / 400); else st.B = 0;
       st.lastI = d; st.lastStim = I;
       if (Math.round(st.t / h) % 5 === 0){ st.buf.push([st.t, st.V, st.m, st.h, st.n, I]); }
       if (st.t % WIN < h){ st.buf = []; }
@@ -101,12 +104,12 @@ function mountNeuron(stage, api){
   drawStatic(); raf = requestAnimationFrame(loop);
   const DRUGS = {
     ttx:['drug','Tetrodotoxin','Plugs the Na⁺ channel pore from outside. No upstroke at all; the stimulus just produces a passive blip.', () => st.gNaF = st.drugs.has('lido') ? 0 : 0],
-    lido:['drug','Lidocaine','Use-dependent Na⁺ channel block. Fewer channels are available, so the threshold rises and high-frequency trains fail first. That is why pain fibres, which fire fast, are blocked readily.'],
-    tea:['drug','TEA / 4-AP','K⁺ channel block → slow repolarisation, broadened action potential, repetitive firing. 4-AP is used in MS and Lambert–Eaton syndrome to prolong presynaptic depolarisation.'],
+    lido:['drug','Lidocaine','Use-dependent Na⁺ channel block, simulated here: the drug binds open and inactivated channels and leaves slowly (τ ≈ 0.4 s) at rest, on top of a small tonic block. At 10 Hz block stays partial and every spike gets through; at 60–100 Hz it builds up within a few spikes until they fail. Try a pulse train at both rates. That is why fast-firing pain fibres and tachyarrhythmias are blocked first (class Ib action in the heart).'],
+    tea:['drug','TEA / 4-AP','K⁺ channel block → slow repolarisation, broadened action potential, repetitive firing. 4-AP (dalfampridine) is used in multiple sclerosis; its relative 3,4-diaminopyridine (amifampridine) prolongs presynaptic depolarisation in Lambert–Eaton syndrome.'],
     hypoca:['state','Hypocalcaemia','Less extracellular Ca²⁺ screens fewer surface charges, so Na⁺ channels activate at more negative voltages (gating shift). Nerves fire spontaneously: tetany, Chvostek and Trousseau signs.'],
   };
   function applyDrugs(){
-    st.gNaF = st.drugs.has('ttx') ? 0 : (st.drugs.has('lido') ? 0.32 : 1);
+    st.gNaF = st.drugs.has('ttx') ? 0 : 1; st.lido = st.drugs.has('lido');
     st.gKF = st.drugs.has('tea') ? 0.12 : 1;
     st.shift = st.drugs.has('hypoca') ? -12 : 0;
   }
@@ -126,7 +129,7 @@ function mountNeuron(stage, api){
         <h3>Drugs & conditions</h3><div class="mods" id="ndr">${Object.entries(DRUGS).map(([k,[kind,l]]) => `<button class="mod" data-kind="${kind}" data-d="${k}" aria-pressed="false">${l}</button>`).join('')}</div>
         <div class="moddesc" id="ndd"></div>
         <h3>Live readout</h3><div class="readout" id="nro"></div>
-        <p class="empty" style="margin-top:10px">Hodgkin–Huxley (1952) squid giant axon equations, integrated at 10 µs steps in your browser. The grey trace at the bottom of the voltage panel is the stimulus.</p>`;
+        <p class="empty" style="margin-top:10px">Hodgkin–Huxley (1952) squid giant-axon equations (E_Na +50 mV, E_K −77 mV, rest −65 mV at 6.3 °C), integrated at 10 µs steps in your browser; temperature scales the gating rates with Q₁₀ = 3. Changing [K⁺]o shifts E_K by the Nernst equation. Mammalian neurons rest nearer −70 mV with E_K ≈ −90 mV and spike faster at 37 °C, but the mechanism is the same. The grey trace at the bottom of the voltage panel is the stimulus.</p>`;
       const bind = (id, key, unit) => { const i = el.querySelector('#'+id), o = el.querySelector('#'+id+'O'); i.addEventListener('input', () => { st[key] = +i.value; o.textContent = st[key] + ' ' + unit; if (key === 'ko') drawStatic(); }); };
       bind('nI','I','µA/cm²'); bind('ngap','gap','ms'); bind('nfreq','freq','Hz'); bind('nko','ko','mM'); bind('ntemp','temp','°C');
       const modes = el.querySelector('#nmode');
@@ -134,7 +137,7 @@ function mountNeuron(stage, api){
       modes.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.mode = b.dataset.m; syncCtl(); });
       el.querySelector('#ndr').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.d; st.drugs.has(k) ? st.drugs.delete(k) : st.drugs.add(k); b.setAttribute('aria-pressed', st.drugs.has(k)); applyDrugs(); el.querySelector('#ndd').innerHTML = [...st.drugs].map(d => `<div data-kind="${DRUGS[d][0]}"><b>${DRUGS[d][1]}.</b> ${DRUGS[d][2]}</div>`).join(''); });
       const nro = el.querySelector('#nro');
-      let f = 0; vr = () => { if (f++ % 6) return; const d = st.lastI || {INa:0, IK:0}; nro.innerHTML = `<div><small>Membrane potential</small><b>${st.V.toFixed(1)}</b> <small>mV</small></div><div><small>Na⁺ open probability (m³h)</small><b>${(Math.pow(st.m,3)*st.h).toFixed(3)}</b></div><div><small>I<sub>Na</sub></small><b>${d.INa.toFixed(0)}</b> <small>µA/cm²</small></div><div><small>I<sub>K</sub></small><b>${d.IK.toFixed(0)}</b> <small>µA/cm²</small></div><div><small>E<sub>K</sub></small><b>${ek().toFixed(0)}</b> <small>mV</small></div><div><small>h (available Na⁺ channels)</small><b>${st.h.toFixed(2)}</b></div>`; };
+      let f = 0; vr = () => { if (f++ % 6) return; const d = st.lastI || {INa:0, IK:0}; nro.innerHTML = `<div><small>Membrane potential</small><b>${st.V.toFixed(1)}</b> <small>mV</small></div><div><small>Na⁺ open probability (m³h)</small><b>${(Math.pow(st.m,3)*st.h).toFixed(3)}</b></div><div><small>I<sub>Na</sub></small><b>${d.INa.toFixed(0)}</b> <small>µA/cm²</small></div><div><small>I<sub>K</sub></small><b>${d.IK.toFixed(0)}</b> <small>µA/cm²</small></div><div><small>E<sub>K</sub></small><b>${ek().toFixed(0)}</b> <small>mV</small></div><div><small>h (available Na⁺ channels)</small><b>${st.h.toFixed(2)}</b></div>${st.lido ? `<div class="${st.B > 0.4 ? 'flag' : ''}"><small>Na⁺ channels blocked by lidocaine</small><b>${Math.round((1 - 0.85 * (1 - st.B)) * 100)}%</b></div>` : ''}`; };
     },
     tour: TOURS.neuron
   };

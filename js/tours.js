@@ -50,7 +50,7 @@ TOURS.heart = [
 
 TOURS.lung = [
       {text:'One <b>alveolus</b>, ≈ 0.2 mm across, wrapped in a pulmonary capillary. Blood arrives blue (PO₂ 40) and leaves red.',focus:['air']},
-      {text:'O₂ crosses the <b>type I cell</b>, basement membrane and endothelium, only ≈ 0.3 µm in total. CO₂ moves the other way.',focus:['t1']},
+      {text:'O₂ crosses the <b>type I cell</b>, basement membrane and endothelium, as little as ≈ 0.2–0.3 µm in total. CO₂ moves the other way.',focus:['t1']},
       {text:'<b>Type II cells</b> secrete surfactant, which keeps small alveoli from collapsing.',focus:['t2']},
       {text:'The bottom graph shows equilibrium is reached in ≈ 0.25 s of a 0.75 s transit. Try <b>Fibrosis + exercise</b> to see that reserve run out.',focus:['cap']},
       {text:'The top graph is the <b>oxyhaemoglobin curve</b>. Its sigmoid shape comes from cooperative binding. Try fever, Everest, CO poisoning and fetal Hb.',focus:[]},

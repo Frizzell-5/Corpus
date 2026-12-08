@@ -8,15 +8,34 @@ const gauss = (t, m, w, a) => a * Math.exp(-((t - m) ** 2) / (2 * w * w));
 function build(p){
   const T = 60 / p.hr, sc = T < 0.8 ? Math.pow(T/0.8, 0.8) : Math.pow(T/0.8, 0.3);
   const tP = 0.09*sc, tA0 = 0.06*sc, tA1 = 0.16*sc, tQ = 0.16*sc, tMC = 0.19*sc, tAO = 0.24*sc, ej = 0.27*sc, tAC = tAO + ej, tMO = tAC + 0.07*sc;
-  const EDV = 120 * p.preload * (p.hr > 100 ? 1 - (p.hr - 100) / 350 : 1) * (p.hr < 55 ? 1 + (55 - p.hr) / 120 : 1), mr = p.valve === 'mr', as = p.valve === 'as';
-  const ESV = Math.max(18, Math.min(EDV - 12, 50 * p.afterload / p.contract * Math.pow(p.preload, 0.3) * (mr ? 0.6 : 1) * (as ? 1.25 : 1)));
-  const SV = EDV - ESV, SVf = mr ? SV * 0.55 : SV;
-  const edp = 7 * p.preload * p.preload / Math.pow(p.contract, 0.4) + (as ? 6 : 0);
-  const aoDia = 78 * p.afterload * Math.pow(p.hr/75, 0.12) * Math.min(1.1, Math.pow(SVf/70, 0.25));
-  const aoSys = aoDia + 42 * (SVf / 70) * Math.sqrt(p.afterload) * (as ? 0.75 : 1);
-  const lvPk = aoSys + (as ? 60 : 3);
+  const mr = p.valve === 'mr', as = p.valve === 'as';
+  // chronic MR is a volume overload: the LV dilates (eccentric hypertrophy) to keep forward output up
+  const EDV = 120 * p.preload * (p.hr > 100 ? 1 - (p.hr - 100) / 350 : 1) * (p.hr < 55 ? 1 + (55 - p.hr) / 120 : 1) * (mr ? 1.3 : 1);
+  // Time-varying elastance coupling (Suga & Sagawa; Sunagawa): the end-systolic point lies on the ESPVR,
+  // Pes = Ees·(ESV − V0), and on the arterial line, Pes = Ea·SV. Ees = contractility, Ea ≈ SVR × HR = afterload.
+  const V0 = 10;
+  const Ees = 2.52 * p.contract * Math.pow(p.hr / 75, 0.15) * (as ? 1.15 : 1);   // force–frequency (Bowditch) effect; AS: concentric hypertrophy raises Ees
+  const Ea = 1.44 * p.afterload * (p.hr / 75);
+  const edp = 7 * p.preload * p.preload / Math.pow(p.contract, 0.4) + (as ? 6 : 0) + (mr ? 3 : 0);
+  let EaEff, ESV, SV, SVf, Pes, map, pp, aoSys, aoDia;
+  const aorta = sv => { map = Ea * sv / 1.09; pp = 42 * (sv / 70) * Math.sqrt(p.afterload) * (as ? 0.75 : 1); aoSys = map + 2 * pp / 3; aoDia = Math.max(20, map - pp / 3); };
+  if (as){
+    // Aortic stenosis: the valve gradient is flow-dependent and vanishes as ejection ends, so the end-systolic
+    // point still sits on the ESPVR at the aortic closure pressure. Solve that fixed point.
+    Pes = 100;
+    for (let i = 0; i < 30; i++){ ESV = Math.max(15, Math.min(EDV - 8, V0 + Pes / Ees)); SV = EDV - ESV; aorta(SV); Pes = aoSys * 0.92; }
+    SVf = SV; EaEff = Pes / SV;
+  } else {
+    // Aortic pressure: MAP = forward CO × SVR (Ea·SV ≈ R·CO, Pes ≈ 1.09 × MAP); pulse pressure ∝ SV / arterial compliance
+    EaEff = Ea * (mr ? 0.65 : 1);                                         // MR: low-impedance leak into the LA
+    ESV = Math.max(15, Math.min(EDV - 8, (EaEff * EDV + Ees * V0) / (EaEff + Ees)));
+    SV = EDV - ESV; SVf = mr ? SV * 0.6 : SV;                            // MR: regurgitant fraction 40%
+    Pes = Ees * (ESV - V0);
+    aorta(SVf);
+  }
+  const lvPk = as ? aoSys + 50 * Math.sqrt(p.contract) * (SV / 70) : Math.max(aoSys + 3, Pes + 4);
   const la0 = Math.max(3, edp - 1), vwave = mr ? 32 : 8;
-  const lv = keyed([[0, edp - 2], [tA0, edp - 2], [tA1, edp + 1], [tMC, edp + 2], [tAO, aoDia], [tAO + (as ? 0.5 : 0.35)*ej, lvPk], [tAO + 0.8*ej, lvPk * 0.93], [tAC, aoSys * 0.84], [tMO, la0 + vwave*0.6], [tMO + 0.05*sc, Math.max(1, edp - 5)], [T, edp - 2]]);
+  const lv = keyed([[0, edp - 2], [tA0, edp - 2], [tA1, edp + 1], [tMC, edp + 2], [tAO, aoDia], [tAO + (as ? 0.5 : 0.35)*ej, lvPk], [tAO + 0.8*ej, as ? Math.max(Pes, lvPk * 0.88) : lvPk * 0.93], [tAC, Pes], [tMO, la0 + vwave*0.6], [tMO + 0.05*sc, Math.max(1, edp - 5)], [T, edp - 2]]);
   const aSt = aoSys * (as ? 0.92 : 0.86);
   const aoK = keyed([[tAO, aoDia], [tAO + (as ? 0.6 : 0.35)*ej, aoSys], [tAC - 0.01, aoSys * (as ? 0.92 : 0.88)], [tAC + 0.004, aoSys * 0.82], [tAC + 0.03*sc, aSt]]);
   const t0 = tAC + 0.03*sc, Tend = T + tAO;
@@ -25,7 +44,7 @@ function build(p){
   const vol = keyed([[0, EDV*0.87], [tA0, EDV*0.87], [tA1, EDV], [tMC, EDV], [tAO, mr ? EDV - 8 : EDV], [tAO + 0.4*ej, ESV + 0.3*SV], [tAC, ESV], [tMO, ESV], [tMO + 0.16*sc, ESV + 0.78*(EDV*0.87 - ESV)], [T, EDV*0.87]]);
   const ecg = t => gauss(t, tP, 0.018*sc, 0.15) + gauss(t, tQ + 0.006, 0.006, -0.1) + gauss(t, tQ + 0.022, 0.008, 1) + gauss(t, tQ + 0.038, 0.008, -0.25) + gauss(t, tAC - 0.05*sc, 0.035*sc, 0.3);
   const phases = [[0, tA0, 'Diastasis', 'dia'], [tA0, tMC, 'Atrial systole', 'atr'], [tMC, tAO, 'Isovolumetric contraction', 'ivc'], [tAO, tAO + 0.4*ej, 'Rapid ejection', 'rej'], [tAO + 0.4*ej, tAC, 'Reduced ejection', 'red'], [tAC, tMO, 'Isovolumetric relaxation', 'ivr'], [tMO, tMO + 0.16*sc, 'Rapid filling', 'rf'], [tMO + 0.16*sc, T, 'Diastasis', 'dia']];
-  return {T, sc, tP, tQ, tMC, tAO, tAC, tMO, EDV, ESV, SV, SVf, edp, aoDia, aoSys, lvPk, lv, ao, la, vol, ecg, phases, CO: SVf * p.hr / 1000, EF: SV / EDV, s3: p.contract < 0.75 || p.preload > 1.3, s4: as || p.afterload > 1.4};
+  return {T, sc, tP, tQ, tMC, tAO, tAC, tMO, EDV, ESV, SV, SVf, edp, V0, Ees, Ea, EaEff, Pes, aoDia, aoSys, lvPk, lv, ao, la, vol, ecg, phases, CO: SVf * p.hr / 1000, EF: SV / EDV, s3: p.contract < 0.75 || p.preload > 1.3 || mr, s4: as || p.afterload > 1.4};
 }
 
 function mountHeart(stage, api){
@@ -57,7 +76,7 @@ function mountHeart(stage, api){
     pulmonic:['Pulmonary valve','Closes slightly after the aortic valve (P2), and later still on inspiration – physiological splitting of S2.'],
     pa:['Pulmonary trunk','Carries oxygen-poor blood from the right ventricle to the lungs at low pressure (≈ 25/10 mmHg). It splits into right and left pulmonary arteries under the aortic arch.'],
     pveins:['Pulmonary veins','Four veins bringing oxygen-rich blood from the lungs into the left atrium. Atrial fibrillation often starts from muscle sleeves around their openings, the target of catheter ablation.'],
-    vc:['Superior & inferior venae cavae','Return oxygen-poor blood from the upper and lower body to the right atrium. No valves guard their openings.'],
+    vc:['Superior & inferior venae cavae','Return oxygen-poor blood from the upper and lower body to the right atrium. Neither has a functional valve at its opening (the IVC has only a rudimentary Eustachian valve), so right atrial pressure is transmitted straight back into the veins: the basis of the jugular venous pulse.'],
     septum:['Interventricular septum','Thick muscular wall between the ventricles that carries the bundle branches. A defect here (VSD) lets blood shunt left to right.','st:heartwall'],
     aorta:['Aorta','Elastic recoil (Windkessel) keeps blood flowing in diastole. Pulse pressure = systolic − diastolic.'],
   };
@@ -203,21 +222,34 @@ function mountHeart(stage, api){
         <h3>Valve disease</h3><div class="mods" id="vd"><button class="mod" data-kind="state" data-v="normal" aria-pressed="true">Normal valves</button><button class="mod" data-kind="disease" data-v="as" aria-pressed="false">Aortic stenosis</button><button class="mod" data-kind="disease" data-v="mr" aria-pressed="false">Mitral regurgitation</button></div>
         <div class="moddesc" id="vdd"></div>
         <h3>Pressure–volume loop</h3><svg id="pv" viewBox="0 0 340 200" style="width:100%;height:auto;display:block"></svg>
-        <h3>Output</h3><div class="readout" id="hro"></div>`;
+        <h3>Output</h3><div class="readout" id="hro"></div>
+        <p class="empty" style="margin-top:10px">Teaching model. Dashed lines on the PV loop: the end-systolic pressure–volume relationship (ESPVR, slope Ees = contractility, V₀ ≈ 10 mL) and the exponential end-diastolic relationship (EDPVR, compliance). The arterial elastance Ea = end-systolic pressure / stroke volume stands for afterload; Ea/Ees near 0.5–1 is efficient coupling.</p>`;
       const ro = el.querySelector('#hro'), pv = el.querySelector('#pv');
       const upd = () => {
         M = build(st.p); draw();
-        ro.innerHTML = `<div><small>Stroke volume (forward)</small><b>${M.SVf.toFixed(0)}</b> <small>mL</small></div><div class="${M.EF<0.5?'flag':''}"><small>Ejection fraction</small><b>${(M.EF*100).toFixed(0)}%</b></div><div class="${M.CO<4?'flag':''}"><small>Cardiac output</small><b>${M.CO.toFixed(1)}</b> <small>L/min</small></div><div><small>Aortic pressure</small><b>${M.aoSys.toFixed(0)}/${M.aoDia.toFixed(0)}</b></div><div class="${M.edp>15?'flag':''}"><small>LV end-diastolic P</small><b>${M.edp.toFixed(0)}</b> <small>mmHg</small></div><div><small>EDV / ESV</small><b>${M.EDV.toFixed(0)}/${M.ESV.toFixed(0)}</b></div>`;
-        const X = v => 30 + v / 180 * 300, Y = p => 185 - Math.min(220, p) / 220 * 175;
+        const V0 = M.V0, Pes = M.Pes, Ees = M.Ees, Ea = M.EaEff;
+        const kD = 0.028, Ad = Math.max(0.05, M.edp) / (Math.exp(kD * (M.EDV - V0)) - 1);
+        const map = M.aoDia + (M.aoSys - M.aoDia) / 3;
+        let area = 0; { const N = 400; let px = M.vol(0), pp = M.lv(0); for (let i = 1; i <= N; i++){ const t = M.T * i / N, x = M.vol(t), y = M.lv(t); area += (px * y - x * pp) / 2; px = x; pp = y; } area = Math.abs(area); }
+        const sw = area * 1.333e-4;   // mmHg·mL → J
+        const grad = st.p.valve === 'as' ? M.lvPk - M.aoSys : 0;
+        ro.innerHTML = `<div><small>Stroke volume (forward)</small><b>${M.SVf.toFixed(0)}</b> <small>mL${st.p.valve === 'mr' ? ` · total ${M.SV.toFixed(0)}` : ''}</small></div><div class="${M.EF<0.5?'flag':''}"><small>Ejection fraction</small><b>${(M.EF*100).toFixed(0)}%</b></div><div class="${M.CO<4?'flag':''}"><small>Cardiac output (forward)</small><b>${M.CO.toFixed(1)}</b> <small>L/min</small></div><div><small>Aortic pressure</small><b>${M.aoSys.toFixed(0)}/${M.aoDia.toFixed(0)}</b> <small>MAP ${map.toFixed(0)}</small></div><div class="${M.edp>15?'flag':''}"><small>LV end-diastolic P</small><b>${M.edp.toFixed(0)}</b> <small>mmHg</small></div><div><small>EDV / ESV</small><b>${M.EDV.toFixed(0)}/${M.ESV.toFixed(0)}</b> <small>mL</small></div><div><small>Ees (contractility)</small><b>${Ees.toFixed(2)}</b> <small>mmHg/mL</small></div><div><small>Ea (afterload)</small><b>${Ea.toFixed(2)}</b> <small>mmHg/mL</small></div><div class="${Ea/Ees>1.3?'flag':''}"><small>Coupling Ea/Ees</small><b>${(Ea/Ees).toFixed(2)}</b></div><div><small>Stroke work</small><b>${sw.toFixed(2)}</b> <small>J/beat</small></div><div><small>SVR (relative)</small><b>${(map / Math.max(0.5, M.CO) / (93 / 5.25)).toFixed(2)}</b> <small>× normal</small></div>${grad ? `<div class="flag"><small>Peak LV–aortic gradient</small><b>${grad.toFixed(0)}</b> <small>mmHg</small></div>` : ''}`;
+        const X = v => 30 + v / 200 * 300, Y = p => 185 - Math.min(220, p) / 220 * 175;
         let d = ''; for (let i = 0; i <= 200; i++){ const t = M.T * i / 200; d += (i ? 'L' : 'M') + X(M.vol(t)).toFixed(1) + ' ' + Y(M.lv(t)).toFixed(1); }
+        const vMaxE = Math.min(200, M.ESV + 60); const es = `M${X(V0)} ${Y(0)} L${X(vMaxE)} ${Y(Ees * (vMaxE - V0))}`;
+        let ed = ''; for (let v = V0; v <= Math.min(200, M.EDV + 35); v += 2){ ed += (v === V0 ? 'M' : 'L') + X(v).toFixed(1) + ' ' + Y(Ad * (Math.exp(kD * (v - V0)) - 1)).toFixed(1); }
+        const ea = `M${X(M.EDV)} ${Y(0)} L${X(M.ESV)} ${Y(Pes)}`;
         pv.innerHTML = `<line x1="30" x2="330" y1="185" y2="185" stroke="var(--line)"/><line x1="30" x2="30" y1="10" y2="185" stroke="var(--line)"/>
-          ${[0,50,100,150].map(v => `<text class="lbl-m" x="${X(v)}" y="198" text-anchor="middle" font-size="9">${v}</text>`).join('')}${[0,100,200].map(p => `<text class="lbl-m" x="26" y="${Y(p)+3}" text-anchor="end" font-size="9">${p}</text>`).join('')}
+          ${[0,50,100,150,200].map(v => `<text class="lbl-m" x="${X(v)}" y="198" text-anchor="middle" font-size="9">${v}</text>`).join('')}${[0,100,200].map(p => `<text class="lbl-m" x="26" y="${Y(p)+3}" text-anchor="end" font-size="9">${p}</text>`).join('')}
           <text class="lbl-m" x="330" y="178" text-anchor="end" font-size="9">LV volume (mL)</text><text class="lbl-m" x="34" y="16" font-size="9">LV pressure</text>
+          <path d="${es}" stroke="var(--eosin)" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/><text class="lbl-m" x="${X(vMaxE) - 4}" y="${Math.max(18, Y(Ees * (vMaxE - V0))) + 2}" text-anchor="end" font-size="9" fill="var(--eosin)">ESPVR</text>
+          <path d="${ed}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/><text class="lbl-m" x="${X(Math.min(200, M.EDV + 35))}" y="${Y(Ad * (Math.exp(kD * (Math.min(200, M.EDV + 35) - V0)) - 1)) - 14}" text-anchor="end" font-size="9">EDPVR</text>
+          <path d="${ea}" stroke="#d99a2b" stroke-width="1.2" stroke-dasharray="2 3" fill="none"/><text class="lbl-m" x="${X(M.EDV) - 2}" y="180" text-anchor="end" font-size="9" fill="#d99a2b">Ea</text>
           <path d="${d}Z" fill="var(--hema)" fill-opacity=".12" stroke="var(--hema)" stroke-width="2"/><circle id="pvd" r="5" fill="var(--eosin)"/><text class="lbl-m" x="${(X(M.EDV)+X(M.ESV))/2}" y="${Y(M.lvPk)-8}" text-anchor="middle" font-size="10">stroke work = loop area</text>`;
         const dot = pv.querySelector('#pvd'); pvDot = (v, p) => { dot.setAttribute('cx', X(v)); dot.setAttribute('cy', Y(p)); };
       };
       ['hr','preload','contract','afterload'].forEach(k => el.querySelector('#'+k).addEventListener('input', e => { st.p[k] = +e.target.value; el.querySelector('#'+k+'O').textContent = F[k](st.p[k]); upd(); }));
-      const VD = {normal:['state',''], as:['disease','Aortic stenosis: a large LV–aortic gradient in systole, slow-rising small-volume pulse (pulsus parvus et tardus), ejection murmur, soft A2, and S4 from a stiff hypertrophied LV. Symptoms (angina, syncope, heart failure) mean valve replacement.'], mr:['disease','Mitral regurgitation: no true isovolumetric contraction (blood leaks back into the LA at once), a giant LA v-wave, holosystolic murmur radiating to the axilla, and reduced forward stroke volume despite a high total EF.']};
+      const VD = {normal:['state',''], as:['disease','Aortic stenosis: a large LV–aortic gradient in systole (severe when the mean gradient is ≥ 40 mmHg), slow-rising small-volume pulse (pulsus parvus et tardus), ejection murmur, soft A2, and S4 from a stiff, concentrically hypertrophied LV with a raised end-diastolic pressure. The gradient depends on flow: lower contractility and it shrinks even though the valve is just as narrow (low-flow, low-gradient AS). Symptoms (angina, syncope, heart failure) mean valve replacement.'], mr:['disease','Chronic mitral regurgitation (regurgitant fraction 40% here): no true isovolumetric contraction (blood leaks back into the LA at once), a giant LA v-wave, holosystolic murmur radiating to the axilla, and an S3 from the large early-diastolic inflow. The LV dilates (volume overload, eccentric hypertrophy), so total stroke volume and EF rise while forward stroke volume falls. Because the LA is a low-pressure outlet, a "normal" EF of 60% already signals LV dysfunction in MR.']};
       el.querySelector('#vd').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.p.valve = b.dataset.v; el.querySelectorAll('#vd button').forEach(x => x.setAttribute('aria-pressed', x === b)); el.querySelector('#vdd').innerHTML = VD[b.dataset.v][1] ? `<div data-kind="disease">${VD[b.dataset.v][1]}</div>` : ''; upd(); });
       upd();
     },

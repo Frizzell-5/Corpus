@@ -15,7 +15,7 @@ const ORGANS = {
   heart:{name:'Heart',sys:'cardiovascular',next:'heart',desc:'Four-chambered pump, ≈ 300 g. Pumps ≈ 5 L/min at rest and up to 25 L/min in exercise.',facts:[['Stroke volume','≈ 70 mL'],['Ejection fraction','55–70%']]},
   aorta:{name:'Aorta & arteries',sys:'cardiovascular',next:'st:vessels',desc:'Elastic arteries damp pulsatile flow (Windkessel effect). Aortic pressure ≈ 120/80 mmHg.',facts:[]},
   veins:{name:'Venae cavae & veins',sys:'cardiovascular',next:'st:vessels',desc:'Veins hold ≈ 65% of blood volume (capacitance vessels).',facts:[]},
-  lungs:{name:'Lungs',sys:'respiratory',next:'st:lungs',desc:'Right lung has 3 lobes, left has 2 (plus the lingula). ≈ 480 million alveoli give ≈ 70 m² of gas-exchange surface.',facts:[['Tidal volume','≈ 500 mL'],['Blood–gas barrier','≈ 0.3 µm']]},
+  lungs:{name:'Lungs',sys:'respiratory',next:'st:lungs',desc:'Right lung has 3 lobes, left has 2 (plus the lingula). ≈ 480 million alveoli give ≈ 100 m² of gas-exchange surface (estimates 70–140 m²).',facts:[['Tidal volume','≈ 500 mL'],['Blood–gas barrier','≈ 0.3 µm']]},
   trachea:{name:'Trachea & bronchi',sys:'respiratory',next:'st:lungs',desc:'C-shaped cartilage rings, ciliated pseudostratified epithelium. The right main bronchus is wider and more vertical, so aspirated objects usually go right.',facts:[]},
   esophagus:{name:'Oesophagus',sys:'digestive',next:'st:esophagus',desc:'≈ 25 cm muscular tube; upper third skeletal, lower third smooth muscle. Lower oesophageal sphincter prevents reflux.',facts:[]},
   stomach:{name:'Stomach',sys:'digestive',next:'st:stomach',desc:'Secretes ≈ 2 L/day of gastric juice (HCl, pepsinogen, intrinsic factor, mucus). Parietal cells in the body/fundus make acid.',facts:[['pH','1–2'],['Capacity','≈ 1.5 L']]},

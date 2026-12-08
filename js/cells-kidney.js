@@ -3,7 +3,7 @@
 
 const NKA = (x={}) => T('nka','Na⁺/K⁺-ATPase','bl','pump',[['Na','out',3],['K','in',2]],Object.assign({
   name:'Na⁺/K⁺-ATPase (sodium pump)', gene:'ATP1A1 · ATP1B1 · FXYD2 (γ subunit)',
-  info:'Hydrolyses one ATP to move 3 Na⁺ out and 2 K⁺ in. It keeps intracellular Na⁺ near 10–15 mM and makes the cell interior about −70 mV. Every secondary-active transporter in the cell runs downhill on the Na⁺ gradient this pump creates, so it is the energy source for almost all tubular reabsorption.',
+  info:'Hydrolyses one ATP to move 3 Na⁺ out and 2 K⁺ in. It keeps intracellular Na⁺ near 10–15 mM and K⁺ near 140 mM; that K⁺ gradient, leaking out through K⁺ channels, sets the interior at about −70 mV (the pump’s own electrogenic current adds only a few mV). Every secondary-active transporter in the cell runs downhill on the Na⁺ gradient this pump creates, so it is the energy source for almost all tubular reabsorption.',
   reg:'Upregulated by aldosterone (via SGK1) in the distal nephron; inhibited by dopamine in the proximal tubule.',
   drugs:'Ouabain, digoxin (cardiac glycosides) inhibit it.', dis:'FXYD2 mutation → isolated autosomal dominant renal Mg²⁺ wasting.', grp:'na'
 }, x));

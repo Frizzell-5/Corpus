@@ -289,10 +289,10 @@ HISTO.alveoli = {
   sub:'Air spaces separated by paper-thin walls full of capillaries, with a bronchiole and its artery in the corner.',
   fig:'H&E section of lung parenchyma (field ≈ 0.6 mm)',
   features:[
-    ['alv','Alveolar air spaces','The empty white spaces: air sacs ≈ 200 µm across. Their total surface is ≈ 70 m².'],
-    ['sept','Alveolar septa','Thin walls between alveoli containing capillaries, elastic fibres and a few cells. The air–blood barrier is only ≈ 0.3 µm thick.'],
+    ['alv','Alveolar air spaces','The empty white spaces: air sacs ≈ 200 µm across. Their total surface is ≈ 100 m² (estimates 70–140 m²).'],
+    ['sept','Alveolar septa','Thin walls between alveoli containing capillaries, elastic fibres and a few cells. The air–blood barrier is as thin as ≈ 0.2–0.3 µm (harmonic mean ≈ 0.6 µm).'],
     ['cap','Septal capillaries','Red cells lined up single file inside the septa. Blood is exposed to air on both sides of each wall.'],
-    ['t1','Type I pneumocytes','Very flat cells covering ≈ 95% of the surface; only their thin dark nuclei are visible. They cannot divide.'],
+    ['t1','Type I pneumocytes','Very flat cells covering ≈ 95% of the surface; only their thin dark nuclei are visible. They rarely divide; type II cells replace them after injury.'],
     ['t2','Type II pneumocytes','Plump cuboidal cells at septal corners with foamy cytoplasm (lamellar bodies). They make surfactant and regrow the lining after injury.'],
     ['mac','Alveolar macrophages (dust cells)','Round cells sitting in the air spaces, often holding brown dust or old blood (haemosiderin).'],
     ['br','Bronchiole','Small airway without cartilage, lined by ciliated columnar cells and club cells, ringed by smooth muscle.'],

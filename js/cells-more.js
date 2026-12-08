@@ -60,7 +60,7 @@ defCell({
   reactions:[{text:'Ca²⁺–calmodulin → MLCK → myosin-P → contraction'},{text:'β3 → cAMP → PKA → BK opens → relaxation'}],
   transporters:[
     T('m3','M3','ap','receptor',[],{name:'Muscarinic M3 receptor (Gq)',gene:'CHRM3',info:'The receptor that drives voiding: ACh → Gq → PLC → IP₃ (SR Ca²⁺ release) and DAG; also Rho kinase increases Ca²⁺ sensitivity.',drugs:'Antimuscarinics for overactive bladder: oxybutynin, tolterodine, solifenacin, darifenacin, trospium. Side effects: dry mouth, constipation, blurred vision, and confusion in older people (anticholinergic burden).'}),
-    T('m2','M2','ap','receptor',[],{name:'Muscarinic M2 receptor (Gi)',gene:'CHRM2',info:'Outnumbers M3 about 4 to 1. It opposes β3-driven relaxation by lowering cAMP.'}),
+    T('m2','M2','ap','receptor',[],{name:'Muscarinic M2 receptor (Gi)',gene:'CHRM2',info:'Outnumbers M3 about 3 to 1. It opposes β3-driven relaxation by lowering cAMP.'}),
     T('p2x1','P2X1','ap','channel',[['Na','in',1],['Ca','in',1]],{name:'ATP-gated cation channel',gene:'P2RX1',info:'ATP released with ACh opens it within milliseconds. This "atropine-resistant" component is small in healthy bladders but larger in overactive and obstructed bladders.'}),
     T('cav','Cav1.2','ap','channel',[['Ca','in',2]],{name:'L-type Ca²⁺ channel',gene:'CACNA1C',info:'Carries the upstroke of detrusor action potentials and much of the Ca²⁺ for contraction.'}),
     T('bk','BK','ap','channel',[['K','out',1]],{name:'Large-conductance Ca²⁺-activated K⁺ channel',gene:'KCNMA1 · KCNMB1',info:'The brake: Ca²⁺ sparks from RyRs open BK, hyperpolarising the cell and limiting spontaneous contractions. Loss of BK in mice causes an overactive bladder.'}),
@@ -134,7 +134,7 @@ defCell({
   id:'osteoclast', organ:'skeleton', parent:'st:osteon', name:'Osteoclast', short:'Osteoclast',
   kicker:'Level 4 · Cell · Bone resorption',
   overview:'A giant multinucleated cell formed from fused macrophages. It seals onto bone with an integrin ring, pumps acid into the sealed space to dissolve the mineral, and secretes cathepsin K to digest the collagen. The products are carried across the cell and released on the other side. Nearly every osteoporosis drug targets this cell or its signals.',
-  chips:[['Nuclei','10–20'],['Lacuna pH','≈ 4.5'],['Resorbs','≈ 200 000 µm³ of bone over its 2-week life'],['Main signal','RANKL (from osteocytes, osteoblasts)']],
+  chips:[['Nuclei','10–20'],['Lacuna pH','≈ 4.5'],['Lifespan','≈ 2–3 weeks (nuclei turn over)'],['Main signal','RANKL (from osteocytes, osteoblasts)']],
   top:{label:'Resorption lacuna (sealed zone)', conc:'pH ≈ 4.5 · Ca²⁺ and phosphate released from mineral'},
   bottom:{label:'Basolateral side → interstitium → blood', conc:''},
   features:{mito:12, lysosomes:true},
