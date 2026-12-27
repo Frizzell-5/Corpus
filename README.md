@@ -20,7 +20,8 @@ An interactive anatomy and physiology atlas that goes past the organ level: into
 
 - **90+ drug, hormone and disease switches** (furosemide, ADH, aldosterone, Bartter, Gitelman, Liddle, cystic fibrosis, cholera toxin, SGLT2 inhibitors…) that block, boost or insert the right transporters.
 - **6 simulators:** cardiac cycle (Wiggers diagram + PV loop), urine concentration, glomerular filtration, gas exchange and O₂–Hb curve, action potential, and AP-driven myocyte and pacemaker cells.
-- **Regional anatomy:** a 3D layer-by-layer dissection of the anterolateral abdominal wall (skin, Camper's and Scarpa's fascia, the three flat muscles, rectus sheath, transversalis fascia, peritoneum) with fibre directions, nerves T7–L1, epigastric vessels, umbilical folds and fossae from inside, surface regions, dermatomes, landmarks, incisions, 7 hernias and muscle actions. Linked 2D views cover the rectus sheath above and below the arcuate line, the inguinal canal with hernia routes, and the spermatic cord.
+- **Regional 3D atlas:** 31 regions (head and neck, thorax, abdomen, pelvis, back, upper and lower limb, and whole-body systems) built on about 3,900 structures from the Z-Anatomy model. Each region can be dissected layer by layer, from skin and deep fascia through each muscle layer to bones and ligaments. Labels have leader lines. Clicking a structure gives a card with origin, insertion, action, innervation with roots, blood supply and a clinical note (about 470 entries). Origin and insertion patches are painted on the bone, and a nerve can highlight the muscles it supplies. Muscles can be coloured by action. The atlas also has section planes, landmarks, a quiz, and an overview of each region with its boundaries and contents.
+- **Abdominal wall:** a 3D layer-by-layer dissection of the anterolateral abdominal wall (skin, Camper's and Scarpa's fascia, the three flat muscles, rectus sheath, transversalis fascia, peritoneum) with fibre directions, nerves T7–L1, epigastric vessels, umbilical folds and fossae from inside, surface regions, dermatomes, landmarks, incisions, 7 hernias and muscle actions. Linked 2D views cover the rectus sheath above and below the arcuate line, the inguinal canal with hernia routes, and the spermatic cord.
 - **Narrated guided tours** on every level, quiz modes, and search by gene, drug or disease.
 
 ## Run it
@@ -38,7 +39,9 @@ js/species.js         ion/molecule registry
 js/cells-*.js         cell definitions: transporters, paracellular routes, conditions, tours
 js/cellview.js        engine that draws and animates any cell definition
 js/body3d.js          procedural 3D body (Three.js)
-js/regions.js         regional anatomy 3D dissections (abdominal wall)
+js/regions.js         abdominal wall dissection; dispatches the other rg: views
+js/zengine.js         Z-Anatomy model loader and renderer (per-part state textures, picking, peeling)
+js/regional*.js       regional atlas UI, region definitions and knowledge base
 js/structures-regional.js   rectus sheath, inguinal canal, spermatic cord views
 js/kidney.js          kidney section, nephron model, glomerulus
 js/heart.js · lung.js · neuro.js   simulators
@@ -61,4 +64,8 @@ Transporter placement, stoichiometry, genes and pharmacology follow standard phy
 quantitative models are simplified teaching models tuned to textbook values. The 3D body is schematic.
 Corpus is for education only and is not medical advice.
 
-© 2026 Shadan Alrawi. All rights reserved. Three.js is © its authors, MIT licence.
+© 2026 Shadan Alrawi. All rights reserved, except third-party material:
+
+- `assets/anatomy/`: adapted from BodyParts3D, © DBCLS, CC BY 4.0. See `assets/anatomy/ATTRIBUTION.md`.
+- `assets/zanatomy/`: the regional anatomy model, adapted from Z-Anatomy. These model files are licensed CC BY-SA 4.0. See `assets/zanatomy/ATTRIBUTION.md`.
+- Three.js is © its authors, MIT licence.

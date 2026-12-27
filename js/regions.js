@@ -439,7 +439,7 @@ const TOURS = {}; TOURS.aaw = [
   ];
 
 function mount(stage, key, api){
-  if (key !== 'aaw') throw new Error('unknown region');
+  if (key !== 'aaw'){ if (window.Regional && Regional.has(key)) return Regional.mount(stage, key, api); throw new Error('unknown region'); }
   const wrap = document.createElement('div'); wrap.className = 'view rgv';
   wrap.innerHTML = `<div class="rgc"></div><div class="rglabels"></div>
     <div class="rgload">Preparing the dissection…</div>
@@ -890,7 +890,16 @@ function mount(stage, key, api){
 const META = {
   aaw:{title:'Anterolateral abdominal wall', kicker:'Regional anatomy · 3D dissection', sub:'Peel the wall from skin to peritoneum: muscles, fibre directions, rectus sheath, inguinal region, nerves, vessels, surface anatomy, incisions and hernias.', fig:'3D layered dissection of the anterior and lateral abdominal wall (adult male), viewed from the front'},
 };
-function figKey(SW){
+function figKey(SW, k){
+  if (k && k !== 'aaw') return [
+    [SW.hand, '<b>Drag</b> to rotate, <b>scroll or pinch</b> to zoom, <b>right-drag</b> to move. <b>Double-click</b> a structure to zoom to it.'],
+    [SW.hand, '<b>Dissection slider</b> (or ↑ ↓) removes one layer at a time, from skin to bone. Layers are worked out from the model itself: whatever can be seen from outside is removed first.'],
+    [SW.sq('#a3433a'), '<b>Red, finely striated</b> = muscle belly (stripes follow the fibres); <b>off-white</b> = tendon or aponeurosis.'],
+    [SW.sq('#e6dcc4'), '<b>Ivory</b> = bone; <b>pale blue</b> = cartilage; <b>grey-green</b> = ligaments and joint capsules.'],
+    [SW.line('#e9c64a'), '<b>Yellow</b> = nerves; <b>red</b> = arteries; <b>blue</b> = veins.'],
+    [SW.sq('#e0473c'), '<b>Origin & insertion:</b> select a muscle and press the button to paint its origin (red) and insertion (blue) on the bones.'],
+    [SW.hand, '<b>Click anything</b> for origin, insertion, action, innervation and blood supply. <b>Explore</b> has systems, colour by action, section planes and a quiz.'],
+  ];
   return [
     [SW.hand, '<b>Drag</b> to rotate, <b>scroll or pinch</b> to zoom, <b>right-drag</b> to move. <b>Inside</b> shows the wall from the abdominal cavity.'],
     [SW.hand, '<b>Depth slider</b> (or ↑ ↓) removes one layer at a time. <b>Step dissection</b> cuts each layer back further than the one above it, so all layers show at once.'],
@@ -907,5 +916,6 @@ const INDEX = [...Object.entries(P).map(([k, p]) => ({t:p.name, s:'Abdominal wal
   ...HERNIA.map(h => ({t:h[1] + ' hernia', s:'Abdominal wall · ' + h[4].split('. ')[0], x:h[4], k:'region', go:'rg:aaw', o:{select:'inglig'}})),
   ...INCISIONS.map(i => ({t:i[1] + ' incision', s:'Abdominal wall · ' + i[3].split('. ')[0], x:i[3], k:'region', go:'rg:aaw', o:{select:'skin'}}))];
 
-window.RegionViews = { mount, META, figKey, INDEX, TOURS, has: k => !!META[k] };
+const ALL = Object.assign({}, window.Regional ? Regional.META : {}, META);
+window.RegionViews = { mount, META:ALL, figKey, INDEX, TOURS, has: k => !!ALL[k] };
 })();

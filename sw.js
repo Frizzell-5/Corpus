@@ -1,6 +1,6 @@
 // Offline support for the installed app. Version is stamped at build time.
 const CACHE = 'corpus-__VERSION__';
-const CORE = ['app.html', 'js/species.js', 'js/cells-kidney.js', 'js/cells-other.js', 'js/tours.js', 'js/speech.js', 'js/narration.js', 'js/structures.js', 'js/structures-more.js', 'js/structures-regional.js', 'js/regions.js', 'js/cells-more.js', 'js/histology.js', 'js/histo-photos.js', 'js/cellview.js', 'js/anatomy3d.js', 'js/body3d.js',
+const CORE = ['app.html', 'js/species.js', 'js/cells-kidney.js', 'js/cells-other.js', 'js/tours.js', 'js/speech.js', 'js/narration.js', 'js/structures.js', 'js/structures-more.js', 'js/structures-regional.js', 'js/regions.js', 'js/zengine.js', 'js/regional-data.js', 'js/regional-kb.js', 'js/regional-kb-ul.js', 'js/regional-kb-ll.js', 'js/regional-kb-ax.js', 'js/regional-kb-nerves.js', 'js/regional-kb-vessels.js', 'js/regional-kb-regions.js', 'js/regional.js', 'js/cells-more.js', 'js/histology.js', 'js/histo-photos.js', 'js/cellview.js', 'js/anatomy3d.js', 'js/body3d.js',
   'js/kidney.js', 'js/heart.js', 'js/lung.js', 'js/neuro.js', 'js/app.js', 'vendor/three.min.js', 'vendor/OrbitControls.js',
   'icons/icon.svg', 'icons/icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())); });

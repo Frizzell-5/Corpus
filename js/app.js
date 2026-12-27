@@ -61,7 +61,7 @@ const SW = {
 function figKey(){
   const id = cur.id, m = cur.meta;
   if (cur.mode === 'histo') return HistoUI.figKey(SW);
-  if (id.startsWith('rg:')) return RegionViews.figKey(SW);
+  if (id.startsWith('rg:')) return RegionViews.figKey(SW, id.slice(3));
   if (id.startsWith('st:')){ const D = STRUCT[id.slice(3)], nz = D.parts.filter(p => p[3].next).length; return [
     [SW.hand, '<b>Each label</b> points to the structure with a thin line. Click a label or the structure for details.'],
     [`<svg viewBox="0 0 30 22"><rect x="2" y="4" width="26" height="14" rx="7" fill="var(--panel)" stroke="var(--eosin)" stroke-width="1.6"/><text x="15" y="15" font-size="10" text-anchor="middle" fill="var(--eosin)">⊕</text></svg>`, `<b>⊕ means you can zoom in.</b> ${nz} part${nz === 1 ? '' : 's'} here lead${nz === 1 ? 's' : ''} to a deeper level. Double-click it, or use the button in Details.`],
@@ -377,7 +377,7 @@ function renderCtl(){
   if (cur.id === 'body'){
     tabE.textContent = 'Explore';
     ctl.innerHTML = `<h3>Zoom in, one level at a time</h3><div class="mods">${[['kidney','Kidney → nephron → cells'],['heart','Heart → heart wall → myocyte'],['st:lungs','Lungs → acinus → alveolus'],['st:cns','Brain → neuron → action potential'],['st:stomach','Stomach → gastric gland → parietal cell'],['st:smallint','Intestine → villus → enterocyte'],['st:liver','Liver → lobule → hepatocyte'],['st:pancreas','Pancreas → lobule → β cell'],['st:thyroid','Thyroid → follicle → thyrocyte']].map(([g,l]) => `<button class="mod" data-kind="state" data-go="${g}">${l}</button>`).join('')}</div>
-      <h3>Regional anatomy</h3><div class="mods"><button class="mod" data-kind="drug" data-go="rg:aaw">Anterolateral abdominal wall: 3D dissection →</button><button class="mod" data-kind="state" data-go="st:inguinal">Inguinal canal →</button><button class="mod" data-kind="state" data-go="st:rectsheath">Rectus sheath →</button></div>
+      <h3>Regional anatomy</h3><div class="mods"><button class="mod" data-kind="drug" data-go="rg:shoulder">Regional 3D atlas: 31 regions, 3,900 structures →</button><button class="mod" data-kind="drug" data-go="rg:aaw">Anterolateral abdominal wall: 3D dissection →</button><button class="mod" data-kind="state" data-go="st:inguinal">Inguinal canal →</button><button class="mod" data-kind="state" data-go="st:rectsheath">Rectus sheath →</button></div>
       <p class="empty" style="margin-top:14px">The 3D body is BodyParts3D, an MRI-based reference anatomy with every bone, muscle, vessel and organ as its own selectable structure (see Source &amp; credits). The organ, tissue and cell levels hold the detailed physiology.</p>`;
     return;
   }
@@ -409,7 +409,7 @@ function mountLibrary(){
   const card = (go, kicker, title, sub, mode, slide) => `<button class="card" data-go="${go}" ${mode ? `data-mode="${mode}"` : ''} ${slide ? `data-slide="${slide}"` : ''}><span class="kicker">${esc(kicker)}</span><b>${esc(title)}</b><small>${esc(sub)}</small></button>`;
   const kids = p => Object.keys(LADDER).filter(k => LADDER[k][0] === p);
   const sub = id => id.startsWith('cell:') ? CELLS[id.slice(5)].transporters.length + ' proteins' : (viewMeta(id).sub || '').split('. ')[0];
-  let h = `<h2>Regional anatomy</h2><p class="empty" style="margin:0 0 10px">Dissect a body region layer by layer, then zoom into its key structures.</p><div class="grid">${card('rg:aaw', '3D dissection', 'Anterolateral abdominal wall', '10 layers, nerves, vessels, incisions, hernias')}${['st:rectsheath','st:inguinal','st:spermcord'].filter(v => STRUCT[v.slice(3)]).map(v => card(v, '2D section', viewMeta(v).title, sub(v))).join('')}</div>
+  let h = `<h2>Regional anatomy</h2><p class="empty" style="margin:0 0 10px">Dissect a body region layer by layer, then zoom into its key structures.</p><div class="grid">${window.Regional ? Object.entries(Regional.META).map(([k, M]) => card('rg:' + k, M.kicker.replace('Regional anatomy · ', '3D atlas · '), M.title, M.sub.split(', ').slice(0, 3).join(', '))).join('') : ''}${card('rg:aaw', '3D dissection', 'Anterolateral abdominal wall', '10 layers, nerves, vessels, incisions, hernias')}${['st:rectsheath','st:inguinal','st:spermcord'].filter(v => STRUCT[v.slice(3)]).map(v => card(v, '2D section', viewMeta(v).title, sub(v))).join('')}</div>
     <h2>Zoom ladders</h2><p class="empty" style="margin:0 0 10px">Each row goes one level deeper, left to right: organ, then its parts, then cells.</p>`;
   kids('body').filter(t => !t.startsWith('rg:')).forEach(top => {
     const rows = []; const walk = (id, d) => { (rows[d] = rows[d] || []).push(id); kids(id).forEach(k => walk(k, d + 1)); }; walk(top, 0);
@@ -460,7 +460,7 @@ document.addEventListener('keydown', e => { if (e.key === '/' && document.active
 
 $('#home').onclick = () => go('body', {mode:'diagram'});
 $('#libBtn').onclick = () => go('library', {mode:'diagram'});
-const rgb = $('#rgBtn'); if (rgb) rgb.onclick = () => go('rg:aaw', {mode:'diagram'});
+const rgb = $('#rgBtn'); if (rgb) rgb.onclick = () => go(window.Regional ? 'rg:shoulder' : 'rg:aaw', {mode:'diagram'});
 window.CorpusApp = { go, mount, setTab, refreshHead: () => { renderHead(); renderSbar(); renderFigKey(); renderPlayer(); } };
 
 // ---------- boot ----------

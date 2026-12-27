@@ -341,7 +341,6 @@ svg text{font-family:var(--font-b)}
 .rglab{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:0;border:0;background:none;padding:0;cursor:pointer;color:#f1f1f1;font:inherit;font-size:12.5px;white-space:nowrap}
 .rglab i{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0009;margin:-3.5px 0 0 -3.5px;flex:none}
 .rglab span{position:relative;margin-left:10px;transform:translateY(var(--dy,0px));background:#141416e6;border:1px solid #ffffff26;border-radius:999px;padding:3px 10px;backdrop-filter:blur(4px)}
-.rglab span::before{content:"";position:absolute;left:3px;top:50%;width:8px;height:1px;background:#ffffff80}
 .rglab:hover span,.rglab.on span{border-color:#7fd3e0;color:#fff;background:#173238e6}
 .rgtop{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:4;max-width:calc(100% - 70px)}
 .rgv .seg2{background:#141416e6;border-color:#ffffff1f}.rgv .seg2 button{color:#b9b9bf}.rgv .seg2 button[aria-pressed="true"]{background:#e8e8ea;color:#111}
@@ -363,6 +362,57 @@ svg text{font-family:var(--font-b)}
 h4.rgh{margin:14px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--eosin)}
 .rgtogs{display:flex;flex-wrap:wrap;gap:8px 16px}
 @media (max-width:860px){ #stage:has(.rgv){height:78vh;min-height:520px} .rgdepth small{display:none} .rgtop{max-width:calc(100% - 60px)} .rgtop .seg2 button{padding:5px 9px} }
+/* ---------- regional atlas (Z-Anatomy model) ---------- */
+.rx{background:radial-gradient(120% 90% at 60% 40%,#17181c 0%,#0b0b0c 70%);overflow:hidden}
+.rxc{position:absolute;inset:0}.rxc .zeng,.rxc canvas{display:block;width:100%;height:100%}.rxc canvas{touch-action:none;cursor:grab}
+.rxlines{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+.rxlines path{fill:none;stroke:#ffffffa6;stroke-width:1}.rxlines path.on{stroke:#9fe3ee;stroke-width:1.5}.rxlines circle{fill:#fff;stroke:#0008;stroke-width:1.5}
+.rxlab{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.rxlab button{position:absolute;transform:translateY(-50%);pointer-events:auto;border:1px solid #ffffff22;background:#141416e0;color:#f1f1f1;font:inherit;font-size:12px;padding:3px 9px;border-radius:7px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(4px)}
+.rxlab button.r{text-align:left}.rxlab button.l{text-align:right}
+.rxlab button:hover,.rxlab button.on{border-color:#7fd3e0;background:#173238ee;color:#fff}
+.rxlab .pin{position:absolute;transform:translate(-4px,-50%);font-size:10.5px;color:#e9e3cf;white-space:nowrap;pointer-events:none;text-shadow:0 1px 2px #000,0 0 6px #000}
+.rxlab .pin i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#f0c419;box-shadow:0 0 0 1.5px #000a;margin-right:5px;vertical-align:1px}
+.rxl{position:absolute;left:0;top:0;bottom:0;width:270px;border-right:1px solid #ffffff14;background:#0d0d0fe8;backdrop-filter:blur(8px);z-index:6;display:flex;flex-direction:column;gap:10px;padding:12px;overflow:hidden}
+.rxs{display:flex;align-items:center;gap:8px;border:1px solid #ffffff24;border-radius:10px;padding:7px 10px;background:#ffffff08}
+.rxs svg{width:16px;height:16px;fill:none;stroke:#8d8d93;stroke-width:2;flex:none}.rxs input{flex:1;min-width:0;border:0;background:none;color:#ededed;font:inherit;font-size:13.5px;outline:none}
+.rxres{position:absolute;left:12px;right:12px;top:54px;max-height:60%;overflow:auto;background:#17171a;border:1px solid #ffffff24;border-radius:10px;z-index:8;padding:4px;box-shadow:0 16px 40px #000a}
+.rxres button{display:block;width:100%;text-align:left;border:0;background:none;color:#ededed;padding:7px 9px;border-radius:7px;cursor:pointer;font:inherit}.rxres button:hover{background:#ffffff12}
+.rxres b{display:block;font-size:13px;font-weight:600}.rxres small{color:#8d8d93;font-size:11.5px}.rxres p{color:#8d8d93;padding:8px;margin:0;font-size:13px}
+.rxnav{overflow:auto;flex:1;margin:0 -6px;padding:0 6px}
+.rxnav details{border-bottom:1px solid #ffffff10;padding:4px 0}
+.rxnav summary{cursor:pointer;list-style:none;font-family:var(--font-m);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#9a9aa2;padding:8px 4px}
+.rxnav summary::-webkit-details-marker{display:none}.rxnav summary::after{content:"+";float:right;color:#666}.rxnav details[open] summary::after{content:"–"}
+.rxnav button{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;color:#e4e4e6;padding:7px 9px;border-radius:9px;cursor:pointer;font:inherit;margin:1px 0}
+.rxnav button b{display:block;font-size:13px;font-weight:600}.rxnav button small{display:block;color:#85858d;font-size:11px;line-height:1.3;margin-top:1px}
+.rxnav button:hover{background:#ffffff0c}.rxnav button.on{background:#7fd3e01a;border-color:#7fd3e055}.rxnav button.on b{color:#9fe3ee}
+.rxtop{position:absolute;left:286px;top:12px;right:64px;display:flex;gap:8px;flex-wrap:wrap;z-index:5;pointer-events:none}
+.rxseg{display:flex;background:#141416e6;border:1px solid #ffffff1f;border-radius:10px;padding:3px;gap:2px;pointer-events:auto}
+.rxseg button{border:0;background:none;color:#b9b9bf;font:inherit;font-size:12.5px;padding:5px 10px;border-radius:7px;cursor:pointer}
+.rxseg button:hover{color:#fff;background:#ffffff10}.rxseg button[aria-pressed="true"]{background:#e8e8ea;color:#111}
+.rxzoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.rxzoom button{width:36px;height:36px;border-radius:10px;border:1px solid #ffffff2a;background:#141416e6;color:#fff;font-size:18px;cursor:pointer}.rxzoom button:hover{background:#26262b}
+.rxbar{position:absolute;left:calc(50% + 135px);transform:translateX(-50%);bottom:14px;z-index:5;width:min(600px,calc(100% - 310px));background:#141416ee;border:1px solid #ffffff1a;border-radius:16px;padding:10px 16px 12px;color:#ededed}
+.rxdepth{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline}
+.rxdepth span{font-family:var(--font-m);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8d8d93}.rxdepth b{font-size:15px}
+.rxdepth small{grid-column:1/-1;color:#a6a6ad;font-size:12.5px;line-height:1.35;margin-top:2px}
+.rxbar input{width:100%;margin:8px 0 2px;accent-color:#7fd3e0}
+.rxticks{display:flex;gap:4px}.rxticks button{flex:1;height:5px;border:0;border-radius:3px;background:#ffffff1f;cursor:pointer;padding:0}.rxticks button.on{background:#7fd3e0}
+.rxload{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;color:#a6a6ad;font-size:14px;z-index:7;background:#0b0b0c}
+.rxload i{display:block;width:220px;height:4px;border-radius:3px;background:#ffffff14;overflow:hidden}.rxload s{display:block;height:100%;width:0;background:#7fd3e0;transition:width .3s}.rxload small{color:#6d6d75;font-size:11.5px}
+.rxquiz{position:absolute;left:calc(50% + 135px);transform:translateX(-50%);top:58px;z-index:7;background:#141416f2;border:1px solid #7fd3e066;border-radius:14px;padding:10px 14px;color:#ededed;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100% - 320px)}
+.rxquiz small{width:100%;color:#8d8d93;font-size:11.5px}.rxquiz b{font-size:15px;margin-right:auto}
+.rxquiz button{border:1px solid #ffffff2a;background:#ffffff0d;color:#ededed;border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit;font-size:12.5px}
+.rxquiz.good{animation:rxgood .6s}.rxquiz.bad{animation:rxbad .4s}
+@keyframes rxgood{30%{border-color:#4cc38a;box-shadow:0 0 0 4px #4cc38a44}}@keyframes rxbad{25%{transform:translateX(calc(-50% - 6px))}75%{transform:translateX(calc(-50% + 6px))}}
+.rxsys{display:grid;gap:4px}.rxsys label{display:grid;grid-template-columns:12px 1fr auto auto;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.rxsys i{width:12px;height:12px;border-radius:3px}.rxsys small{color:var(--muted);font-size:11.5px}
+.rxlegend{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12px;margin:8px 0}.rxlegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.rxk{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 0;vertical-align:-1px}.rxk.o{background:#e0473c}.rxk.e{background:#3d7bd9}
+@media (max-width:860px){ #stage:has(.rx){height:80vh;min-height:540px}
+  .rxl{width:auto;inset:auto 0 0 0;top:auto;height:30%;border-right:0;border-top:1px solid #ffffff14}
+  .rxtop{left:10px;right:56px}.rxbar{left:50%;width:calc(100% - 20px);bottom:calc(30% + 10px)}.rxdepth small{display:none}
+  .rxquiz{left:50%;max-width:calc(100% - 20px)} .rxlab button{font-size:11px;max-width:120px} }
 /* histology slide viewer */
 .histo{background:#2a1d26}
 .histo .slide{position:absolute;inset:0}
@@ -488,5 +538,15 @@ h4.rgh{margin:14px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppe
 <script src="js/heart.js"></script>
 <script src="js/lung.js"></script>
 <script src="js/neuro.js"></script>
+<script src="js/zengine.js"></script>
+<script src="js/regional-data.js"></script>
+<script src="js/regional-kb.js"></script>
+<script src="js/regional-kb-ul.js"></script>
+<script src="js/regional-kb-ll.js"></script>
+<script src="js/regional-kb-ax.js"></script>
+<script src="js/regional-kb-nerves.js"></script>
+<script src="js/regional-kb-vessels.js"></script>
+<script src="js/regional-kb-regions.js"></script>
+<script src="js/regional.js"></script>
 <script src="js/regions.js"></script>
 <script src="js/app.js"></script>
