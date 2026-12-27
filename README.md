@@ -13,12 +13,14 @@ An interactive anatomy and physiology atlas that goes past the organ level: into
 |---|---|---|
 | 1 · Body | 3D model, 10 systems | Rotate, peel back skin, isolate organs, quiz yourself |
 | 2 · Organ | Kidney coronal section, heart, alveolus | Click every region; follow vessels; run the cardiac cycle |
+| 2 · Region | Anterolateral abdominal wall (3D dissection) | Peel skin to peritoneum, step dissection, inside view, hernias, incisions |
 | 3 · Functional unit | Nephron, glomerular barrier, axon membrane | Live osmolality, Starling forces, Hodgkin–Huxley |
 | 4 · Cell | 21 cell types | Watch ions move through each pump, channel and carrier |
 | 5 · Transporter | 176 transporters | Gene, stoichiometry, regulation, drugs, inherited diseases |
 
 - **90+ drug, hormone and disease switches** (furosemide, ADH, aldosterone, Bartter, Gitelman, Liddle, cystic fibrosis, cholera toxin, SGLT2 inhibitors…) that block, boost or insert the right transporters.
 - **6 simulators:** cardiac cycle (Wiggers diagram + PV loop), urine concentration, glomerular filtration, gas exchange and O₂–Hb curve, action potential, and AP-driven myocyte and pacemaker cells.
+- **Regional anatomy:** a 3D layer-by-layer dissection of the anterolateral abdominal wall (skin, Camper's and Scarpa's fascia, the three flat muscles, rectus sheath, transversalis fascia, peritoneum) with fibre directions, nerves T7–L1, epigastric vessels, umbilical folds and fossae from inside, surface regions, dermatomes, landmarks, incisions, 7 hernias and muscle actions. Linked 2D views cover the rectus sheath above and below the arcuate line, the inguinal canal with hernia routes, and the spermatic cord.
 - **Narrated guided tours** on every level, quiz modes, and search by gene, drug or disease.
 
 ## Run it
@@ -36,6 +38,8 @@ js/species.js         ion/molecule registry
 js/cells-*.js         cell definitions: transporters, paracellular routes, conditions, tours
 js/cellview.js        engine that draws and animates any cell definition
 js/body3d.js          procedural 3D body (Three.js)
+js/regions.js         regional anatomy 3D dissections (abdominal wall)
+js/structures-regional.js   rectus sheath, inguinal canal, spermatic cord views
 js/kidney.js          kidney section, nephron model, glomerulus
 js/heart.js · lung.js · neuro.js   simulators
 js/app.js             navigation, tours, search, atlas index

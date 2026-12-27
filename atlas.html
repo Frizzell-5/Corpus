@@ -333,6 +333,36 @@ svg text{font-family:var(--font-b)}
   .a3bar{left:50%;bottom:calc(34% + 8px);padding:6px 8px;gap:8px;max-width:calc(100% - 16px)}
   .a3spread{display:none}.a3seg button{padding:7px 10px;font-size:13px}
 }
+/* ---------- regional anatomy (3D layered dissection) ---------- */
+.rgv{background:#0b0b0c;overflow:hidden}
+.rgc{position:absolute;inset:0}.rgc canvas{display:block;touch-action:none;cursor:grab}
+.rgload{position:absolute;inset:0;display:grid;place-items:center;color:#8d8d93;font-size:14px}
+.rglabels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.rglab{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:0;border:0;background:none;padding:0;cursor:pointer;color:#f1f1f1;font:inherit;font-size:12.5px;white-space:nowrap}
+.rglab i{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0009;margin:-3.5px 0 0 -3.5px;flex:none}
+.rglab span{position:relative;margin-left:10px;transform:translateY(var(--dy,0px));background:#141416e6;border:1px solid #ffffff26;border-radius:999px;padding:3px 10px;backdrop-filter:blur(4px)}
+.rglab span::before{content:"";position:absolute;left:3px;top:50%;width:8px;height:1px;background:#ffffff80}
+.rglab:hover span,.rglab.on span{border-color:#7fd3e0;color:#fff;background:#173238e6}
+.rgtop{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:4;max-width:calc(100% - 70px)}
+.rgv .seg2{background:#141416e6;border-color:#ffffff1f}.rgv .seg2 button{color:#b9b9bf}.rgv .seg2 button[aria-pressed="true"]{background:#e8e8ea;color:#111}
+.rgv .hzoom,.rgzoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:4}
+.rgzoom button{width:36px;height:36px;border-radius:10px;border:1px solid #ffffff2a;background:#141416e6;color:#fff;font-size:18px;cursor:pointer}
+.rgzoom button:hover{background:#26262b}
+.rgbar{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:4;width:min(640px,calc(100% - 24px));background:#141416ee;border:1px solid #ffffff1a;border-radius:16px;padding:10px 16px 12px;color:#ededed}
+.rgdepth{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline}
+.rgdepth span{font-family:var(--font-m);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8d8d93}
+.rgdepth b{font-size:15px}
+.rgdepth small{grid-column:1/-1;color:#a6a6ad;font-size:12.5px;line-height:1.35;margin-top:2px;min-height:2.7em}
+.rgbar input{width:100%;margin:8px 0 2px;accent-color:#7fd3e0}
+.rgbar input:disabled{opacity:.35}
+.rgticks{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.rgticks button{height:5px;border:0;border-radius:3px;background:#ffffff1f;cursor:pointer;padding:0}
+.rgticks button.on{background:#7fd3e0}
+.rgf{display:grid;grid-template-columns:minmax(84px,auto) 1fr;gap:6px 12px;margin:12px 0 0;font-size:13.5px}
+.rgf dt{color:var(--muted);font-weight:600}.rgf dd{margin:0}
+h4.rgh{margin:14px 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--eosin)}
+.rgtogs{display:flex;flex-wrap:wrap;gap:8px 16px}
+@media (max-width:860px){ #stage:has(.rgv){height:78vh;min-height:520px} .rgdepth small{display:none} .rgtop{max-width:calc(100% - 60px)} .rgtop .seg2 button{padding:5px 9px} }
 /* histology slide viewer */
 .histo{background:#2a1d26}
 .histo .slide{position:absolute;inset:0}
@@ -411,6 +441,7 @@ svg text{font-family:var(--font-b)}
       <input id="q" type="search" placeholder="Search: NKCC2, furosemide, Bartter…" autocomplete="off" aria-label="Search the atlas">
       <div class="results" id="results" hidden></div>
     </div>
+    <button class="hbtn" id="rgBtn"><span class="long">Regional </span>anatomy</button>
     <button class="hbtn" id="libBtn"><span class="long">Atlas </span>index</button>
   </header>
   <main>
@@ -447,6 +478,7 @@ svg text{font-family:var(--font-b)}
 <script src="js/narration.js"></script>
 <script src="js/structures.js"></script>
 <script src="js/structures-more.js"></script>
+<script src="js/structures-regional.js"></script>
 <script src="js/histology.js"></script>
 <script src="js/histo-photos.js"></script>
 <script src="js/cellview.js"></script>
@@ -456,4 +488,5 @@ svg text{font-family:var(--font-b)}
 <script src="js/heart.js"></script>
 <script src="js/lung.js"></script>
 <script src="js/neuro.js"></script>
+<script src="js/regions.js"></script>
 <script src="js/app.js"></script>

@@ -247,6 +247,7 @@ function init(host, api, ORGANS, onFail){
     const o = k && ORGANS[k];
     R.api.select({kicker:`${s[1]}${o ? ' · part of the ' + esc(o.name.toLowerCase()) : ''}`, title:p.name,
       html:(o ? organCard(k, `<p class="empty" style="margin-top:-4px">Select the whole organ: <button class="linkb" data-act="organ">${esc(o.name)}</button></p>`) : `<p>${s[3]}</p><div class="go"><button class="btn ghost" data-act="iso">${S.isolate ? 'Show everything' : 'Show only this'}</button></div>`) +
+        (/external oblique|linea alba|epigastric|rectus abdominis|transversus abdominis|internal oblique|inguinal|musculophrenic|subcostal|deep circumflex iliac/i.test(p.name) ? `<div class="go"><button class="btn" data-go="rg:aaw">Open the abdominal wall dissection →</button></div>` : '') +
         `<p class="empty mono" style="font-size:11.5px;margin-top:12px">BodyParts3D ${esc(p.id)} · FMA ${esc((p.conceptId || '').replace('FMA', ''))}</p>`, onAct:a => a === 'organ' ? selectOrgan(k) : act(a)});
   }
   function act(a){ if (a === 'iso'){ S.isolate = !S.isolate; update(); if (S.selOrgan) selectOrgan(S.selOrgan, false); else if (S.sel.size) selectPart([...S.sel][0]); } }
@@ -256,13 +257,15 @@ function init(host, api, ORGANS, onFail){
     const el = $('.a3pane');
     wrap.querySelectorAll('.a3tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === S.tab));
     const count = id => S.sys.filter(s => s === id).length;
-    if (S.tab === 'regions') el.innerHTML = `<p>Choose a body region to explore its anatomical structures.</p><div class="a3list">${S.regionF ? `<button type="button" data-region="" class="on"><span class="rg">${ico.reset}</span><span>Whole body</span>${ico.arrow}</button>` : ''}${REGIONS.map(([k, l]) => `<button type="button" data-region="${k}" class="${S.regionF === k ? 'on' : ''}"><span class="rg">${regionIcon(k)}</span><span>${l}</span>${ico.arrow}</button>`).join('')}</div>`;
+    if (S.tab === 'regions') el.innerHTML = `<p>Choose a body region to explore its anatomical structures.</p><div class="a3list">${S.regionF ? `<button type="button" data-region="" class="on"><span class="rg">${ico.reset}</span><span>Whole body</span>${ico.arrow}</button>` : ''}${REGIONS.map(([k, l]) => `<button type="button" data-region="${k}" class="${S.regionF === k ? 'on' : ''}"><span class="rg">${regionIcon(k)}</span><span>${l}</span>${ico.arrow}</button>`).join('')}</div>
+      <p style="margin-top:14px">Regional dissections, layer by layer:</p><div class="a3list"><button type="button" data-goview="rg:aaw"><span class="rg">${regionIcon('abdomen')}</span><span>Anterolateral abdominal wall</span>${ico.arrow}</button></div>`;
     if (S.tab === 'systems') el.innerHTML = `<p>Switch body systems on and off.</p><div class="a3list sys">${SYS.filter(s => s[0] !== 'integumentary').map(([k, l, c]) => `<label><i style="background:${c}"></i><span>${l}</span><small>${count(k) || ''}</small><input type="checkbox" role="switch" data-sys="${k}" ${S.on.has(k) ? 'checked' : ''}></label>`).join('')}</div>`;
     if (S.tab === 'layers') el.innerHTML = `<p>Peel the body back layer by layer.</p><div class="a3list">${LAYERS.map(([k, l, s]) => `<button type="button" data-layer="${k}" class="${s.length === S.on.size && s.every(x => S.on.has(x)) ? 'on' : ''}"><span>${l}</span>${ico.arrow}</button>`).join('')}</div>
       <div class="a3skin"><div><span>Skin</span><b>${Math.round(S.skin * 100)}%</b></div><input type="range" min="0" max="100" value="${Math.round(S.skin * 100)}" aria-label="Skin opacity"></div>`;
   }
   wrap.querySelector('.a3tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b){ S.tab = b.dataset.tab; syncPane(); } });
   $('.a3pane').addEventListener('click', e => {
+    const gv = e.target.closest('[data-goview]'); if (gv){ R.api.go(gv.dataset.goview); return; }
     const r = e.target.closest('[data-region]'), l = e.target.closest('[data-layer]');
     if (r){ S.regionF = r.dataset.region || null; S.isolate = false; syncPane(); update();
       if (S.regionF) frameParts(S.parts.map((_, i) => i).filter(i => S.region[i] === S.regionF && S.on.has(S.sys[i]))); else setView('front'); }

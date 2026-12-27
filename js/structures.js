@@ -1102,6 +1102,7 @@ function mount(stage, key, api){
 function nextName(v){
   if (v.startsWith('st:')) return S[v.slice(3)].title.toLowerCase();
   if (v.startsWith('cell:')) return (CELLS[v.slice(5)] || {}).short || v;
+  if (v.startsWith('rg:')) return window.RegionViews ? RegionViews.META[v.slice(3)].title.toLowerCase() + ' (3D)' : v;
   return ({kidney:'kidney', nephron:'nephron', glomerulus:'glomerulus', heart:'heart & cardiac cycle', lung:'one alveolus', neuron:'action potential', body:'whole body'})[v] || v;
 }
 window.StructViews = { mount, nextName, STRUCT: S };

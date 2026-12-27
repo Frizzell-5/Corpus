@@ -1,9 +1,9 @@
 // Offline support for the installed app. Version is stamped at build time.
 const CACHE = 'corpus-__VERSION__';
-const CORE = ['app.html', 'js/species.js', 'js/cells-kidney.js', 'js/cells-other.js', 'js/tours.js', 'js/speech.js', 'js/narration.js', 'js/structures.js', 'js/structures-more.js', 'js/cells-more.js', 'js/histology.js', 'js/histo-photos.js', 'js/cellview.js', 'js/anatomy3d.js', 'js/body3d.js',
+const CORE = ['app.html', 'js/species.js', 'js/cells-kidney.js', 'js/cells-other.js', 'js/tours.js', 'js/speech.js', 'js/narration.js', 'js/structures.js', 'js/structures-more.js', 'js/structures-regional.js', 'js/regions.js', 'js/cells-more.js', 'js/histology.js', 'js/histo-photos.js', 'js/cellview.js', 'js/anatomy3d.js', 'js/body3d.js',
   'js/kidney.js', 'js/heart.js', 'js/lung.js', 'js/neuro.js', 'js/app.js', 'vendor/three.min.js', 'vendor/OrbitControls.js',
   'icons/icon.svg', 'icons/icon-192.png', 'manifest.webmanifest'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const req = e.request;

@@ -25,6 +25,10 @@ function viewMeta(id){
     const D = STRUCT[id.slice(3)];
     return {title:D.title, kicker:D.kicker, sub:D.sub, fig:D.fig, crumbs:() => crumbsFor(id)};
   }
+  if (id.startsWith('rg:')){
+    const M = RegionViews.META[id.slice(3)];
+    return {title:M.title, kicker:M.kicker, sub:M.sub, fig:M.fig, crumbs:() => crumbsFor(id)};
+  }
   if (id.startsWith('cell:')){
     const d = CELLS[id.slice(5)];
     const cr = crumbsFor(id);
@@ -57,6 +61,7 @@ const SW = {
 function figKey(){
   const id = cur.id, m = cur.meta;
   if (cur.mode === 'histo') return HistoUI.figKey(SW);
+  if (id.startsWith('rg:')) return RegionViews.figKey(SW);
   if (id.startsWith('st:')){ const D = STRUCT[id.slice(3)], nz = D.parts.filter(p => p[3].next).length; return [
     [SW.hand, '<b>Each label</b> points to the structure with a thin line. Click a label or the structure for details.'],
     [`<svg viewBox="0 0 30 22"><rect x="2" y="4" width="26" height="14" rx="7" fill="var(--panel)" stroke="var(--eosin)" stroke-width="1.6"/><text x="15" y="15" font-size="10" text-anchor="middle" fill="var(--eosin)">⊕</text></svg>`, `<b>⊕ means you can zoom in.</b> ${nz} part${nz === 1 ? '' : 's'} here lead${nz === 1 ? 's' : ''} to a deeper level. Double-click it, or use the button in Details.`],
@@ -140,6 +145,7 @@ function go(id, opts = {}){
   if (!id) return;
   if (id.startsWith('cell:') && !CELLS[id.slice(5)]) return;
   if (id.startsWith('st:') && !STRUCT[id.slice(3)]) return;
+  if (id.startsWith('rg:') && !(window.RegionViews && RegionViews.has(id.slice(3)))) return;
   const keepHisto = cur.mode === 'histo' && HistoUI.slidesFor(id).length;
   const mode = opts.mode || (keepHisto ? 'histo' : 'diagram');
   const old = stage.firstElementChild, dOld = cur.id ? ladderDepth(cur.id) : 0, dNew = ladderDepth(id);
@@ -184,6 +190,10 @@ function mount(id, mode, opts = {}){
   else if (id === 'neuron') cur.inst = NeuroViews.mountNeuron(stage, api);
   else if (id === 'library') cur.inst = mountLibrary();
   else if (id.startsWith('st:')) cur.inst = StructViews.mount(stage, id.slice(3), api);
+  else if (id.startsWith('rg:')){
+    try { cur.inst = RegionViews.mount(stage, id.slice(3), api); }
+    catch (err){ stage.innerHTML = `<div class="view lib"><h2>3D view unavailable</h2><p class="empty">This browser could not start WebGL. The 2D views of this region still work.</p><div class="grid" style="margin-top:14px">${[['st:rectsheath','Rectus sheath'],['st:inguinal','Inguinal canal'],['st:spermcord','Spermatic cord']].map(([g,l]) => `<button class="card" data-go="${g}"><b>${l} →</b></button>`).join('')}</div></div>`; stage.querySelector('.lib').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); }); cur.inst = {destroy(){}}; }
+  }
   else if (id.startsWith('cell:')) cur.inst = CellEngine.mount(stage, meta.cell, Object.assign({}, api, {modsChanged: renderCellCtl}));
   renderSpeedDock(); setAnim();
   renderHead(); renderCrumbs(); renderSbar(); renderPlayer(); renderFigKey(); renderInfo(null); renderCtl();
@@ -342,7 +352,7 @@ function stopTour(){ tour.playing = false; clearTimeout(tour.timer); Narrator.st
 function renderInfo(o){
   curInfo = o;
   if (!o){
-    const hint = cur.mode === 'histo' ? 'Click any structure on the slide to identify it.' : cur.id && cur.id.startsWith('cell:') ? 'Click any pump, channel, carrier or receptor in the figure. Its gene, job, regulation, drugs and diseases will appear here.' : cur.id === 'body' ? 'Click an organ to select it. Double-click to zoom in.' : 'Click any labelled structure in the figure for details.';
+    const hint = cur.mode === 'histo' ? 'Click any structure on the slide to identify it.' : cur.id && cur.id.startsWith('cell:') ? 'Click any pump, channel, carrier or receptor in the figure. Its gene, job, regulation, drugs and diseases will appear here.' : cur.id === 'body' ? 'Click an organ to select it. Double-click to zoom in.' : cur.id && cur.id.startsWith('rg:') ? 'Click any layer, muscle, nerve or vessel in the 3D view for its attachments, supply, actions and clinical notes.' : 'Click any labelled structure in the figure for details.';
     info.innerHTML = `<div class="kicker">Nothing selected</div><p class="empty" style="margin-top:6px">${hint}</p>`;
     return;
   }
@@ -363,10 +373,11 @@ function renderCtl(){
   tabE.hidden = false; tabE.textContent = 'Experiment';
   if (cur.mode === 'histo'){ tabE.textContent = 'Slide'; HistoUI.controls(ctl); return; }
   if (cur.meta.cell) return renderCellCtl();
-  if (cur.inst.controls){ if (cur.id.startsWith('st:')) tabE.textContent = 'Explore'; cur.inst.controls(ctl); return; }
+  if (cur.inst.controls){ if (cur.id.startsWith('st:') || cur.id.startsWith('rg:')) tabE.textContent = 'Explore'; cur.inst.controls(ctl); return; }
   if (cur.id === 'body'){
     tabE.textContent = 'Explore';
     ctl.innerHTML = `<h3>Zoom in, one level at a time</h3><div class="mods">${[['kidney','Kidney → nephron → cells'],['heart','Heart → heart wall → myocyte'],['st:lungs','Lungs → acinus → alveolus'],['st:cns','Brain → neuron → action potential'],['st:stomach','Stomach → gastric gland → parietal cell'],['st:smallint','Intestine → villus → enterocyte'],['st:liver','Liver → lobule → hepatocyte'],['st:pancreas','Pancreas → lobule → β cell'],['st:thyroid','Thyroid → follicle → thyrocyte']].map(([g,l]) => `<button class="mod" data-kind="state" data-go="${g}">${l}</button>`).join('')}</div>
+      <h3>Regional anatomy</h3><div class="mods"><button class="mod" data-kind="drug" data-go="rg:aaw">Anterolateral abdominal wall: 3D dissection →</button><button class="mod" data-kind="state" data-go="st:inguinal">Inguinal canal →</button><button class="mod" data-kind="state" data-go="st:rectsheath">Rectus sheath →</button></div>
       <p class="empty" style="margin-top:14px">The 3D body is BodyParts3D, an MRI-based reference anatomy with every bone, muscle, vessel and organ as its own selectable structure (see Source &amp; credits). The organ, tissue and cell levels hold the detailed physiology.</p>`;
     return;
   }
@@ -398,8 +409,9 @@ function mountLibrary(){
   const card = (go, kicker, title, sub, mode, slide) => `<button class="card" data-go="${go}" ${mode ? `data-mode="${mode}"` : ''} ${slide ? `data-slide="${slide}"` : ''}><span class="kicker">${esc(kicker)}</span><b>${esc(title)}</b><small>${esc(sub)}</small></button>`;
   const kids = p => Object.keys(LADDER).filter(k => LADDER[k][0] === p);
   const sub = id => id.startsWith('cell:') ? CELLS[id.slice(5)].transporters.length + ' proteins' : (viewMeta(id).sub || '').split('. ')[0];
-  let h = `<h2>Zoom ladders</h2><p class="empty" style="margin:0 0 10px">Each row goes one level deeper, left to right: organ, then its parts, then cells.</p>`;
-  kids('body').forEach(top => {
+  let h = `<h2>Regional anatomy</h2><p class="empty" style="margin:0 0 10px">Dissect a body region layer by layer, then zoom into its key structures.</p><div class="grid">${card('rg:aaw', '3D dissection', 'Anterolateral abdominal wall', '10 layers, nerves, vessels, incisions, hernias')}${['st:rectsheath','st:inguinal','st:spermcord'].filter(v => STRUCT[v.slice(3)]).map(v => card(v, '2D section', viewMeta(v).title, sub(v))).join('')}</div>
+    <h2>Zoom ladders</h2><p class="empty" style="margin:0 0 10px">Each row goes one level deeper, left to right: organ, then its parts, then cells.</p>`;
+  kids('body').filter(t => !t.startsWith('rg:')).forEach(top => {
     const rows = []; const walk = (id, d) => { (rows[d] = rows[d] || []).push(id); kids(id).forEach(k => walk(k, d + 1)); }; walk(top, 0);
     h += `<div class="ladder">${rows.map((r, d) => `<div class="lrow"><span class="kicker">Level ${d + 2}</span><div class="grid">${r.map(id => card(id, '', viewMeta(id).title, sub(id))).join('')}</div></div>`).join('')}</div>`;
   });
@@ -420,6 +432,7 @@ const INDEX = [];
   Object.entries(Body3D.ORGANS).forEach(([id, o]) => INDEX.push({t:o.name, s:o.desc, k:'organ', go:'body', o:{organ:id}}));
   [['kidney','Kidney section'],['nephron','Nephron'],['glomerulus','Glomerulus / filtration barrier'],['heart','Cardiac cycle / Wiggers diagram'],['lung','Alveolus / gas exchange / oxygen dissociation'],['neuron','Action potential / Hodgkin–Huxley']].forEach(([g, t]) => INDEX.push({t, s:VIEWS[g].sub, k:'level', go:g, o:{mode:'diagram'}}));
   Object.entries(STRUCT).forEach(([k, D]) => { INDEX.push({t:D.title, s:D.sub, k:'level', go:'st:' + k, o:{mode:'diagram'}}); D.parts.forEach(([id, name, desc]) => { if (!id.startsWith('zoom')) INDEX.push({t:name, s:D.title + ' · ' + desc.split('. ')[0], x:desc, k:'structure', go:'st:' + k, o:{select:id, mode:'diagram'}}); }); });
+  if (window.RegionViews){ Object.entries(RegionViews.META).forEach(([k, M]) => INDEX.push({t:M.title, s:M.sub, k:'region', go:'rg:' + k, o:{}})); RegionViews.INDEX.forEach(it => INDEX.push(it)); }
   KidneyViews.SEGS.forEach(sg => INDEX.push({t:sg.name, s:sg.reab, k:'segment', go:'cell:' + sg.cell, o:{mode:'diagram'}}));
   Object.entries(HISTO).forEach(([k, s]) => { INDEX.push({t:s.title + ' (histology)', s:s.sub, k:'slide', go:s.view, o:{mode:'histo', slide:k}}); s.features.forEach(([fid, label, desc]) => INDEX.push({t:label, s:s.title + ' · ' + desc.split('. ')[0], x:desc, k:'histology', go:s.view, o:{mode:'histo', slide:k, select:fid}})); });
   Object.values(CELLS).forEach(c => {
@@ -447,12 +460,13 @@ document.addEventListener('keydown', e => { if (e.key === '/' && document.active
 
 $('#home').onclick = () => go('body', {mode:'diagram'});
 $('#libBtn').onclick = () => go('library', {mode:'diagram'});
+const rgb = $('#rgBtn'); if (rgb) rgb.onclick = () => go('rg:aaw', {mode:'diagram'});
 window.CorpusApp = { go, mount, setTab, refreshHead: () => { renderHead(); renderSbar(); renderFigKey(); renderPlayer(); } };
 
 // ---------- boot ----------
 const [hv, hs] = decodeURIComponent((location.hash || '').slice(1)).split('@');
 const h = hv.replace('-', ':');
-const start = h && (VIEWS[h] || (h.startsWith('cell:') && CELLS[h.slice(5)]) || (h.startsWith('st:') && STRUCT[h.slice(3)])) ? h : 'body';
+const start = h && (VIEWS[h] || (h.startsWith('cell:') && CELLS[h.slice(5)]) || (h.startsWith('st:') && STRUCT[h.slice(3)]) || (h.startsWith('rg:') && window.RegionViews && RegionViews.has(h.slice(3)))) ? h : 'body';
 const bootOpts = Object.assign({scroll:false}, hs && HistoUI.slidesFor(start).includes(hs) ? {mode:'histo', slide:hs} : {});
 if (typeof THREE === 'undefined' && start === 'body'){ go('kidney'); }
 else go(start, bootOpts);
